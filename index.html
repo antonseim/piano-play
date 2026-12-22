@@ -66,6 +66,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1446;color:#fff;fon
 .opts button{appearance:none;-webkit-appearance:none;border:2px solid transparent;border-radius:14px;padding:10px 13px;font:800 15px/1.1 inherit;font-family:inherit;color:#fff;background:rgba(255,255,255,.14);touch-action:pan-y}
 .opts button.sel{background:#7c5cff;border-color:#fff}
 #menu .go{margin-top:16px;width:100%}
+.opts button.star{flex:1 1 100%;background:linear-gradient(#ff5a4d,#d62f2f);font-size:18px;padding:13px;border-color:#ffd23f}
+.opts button.star.sel{background:linear-gradient(#ff7a6d,#e8343f);border-color:#fff;box-shadow:0 0 14px #ffd23f}
+.btn.mario{background:linear-gradient(#ff5a4d,#d62f2f);box-shadow:0 0 0 2px #ffd23f inset}
 #toast{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 56px);z-index:30;background:#fff;color:#222;border-radius:16px;padding:12px 14px;font-size:15px;font-weight:600;line-height:1.35;box-shadow:0 6px 24px #0008}
 </style>
 </head>
@@ -73,6 +76,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1446;color:#fff;fon
 <div id="app">
   <div id="top">
     <div class="pill">&#9733; <b id="starN">0</b></div>
+    <button class="btn mario" id="bMario">&#127812; Mario Song</button>
     <button class="btn grow" id="bMic">&#127908; Listen to Piano</button>
     <button class="btn" id="bSnd">&#128266; Sound On</button>
     <button class="btn" id="bRes">&#8635; Restart</button>
@@ -87,7 +91,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1446;color:#fff;fon
     <canvas id="cv"></canvas>
     <div id="prompt"></div>
     <div id="done" hidden>
-      <h2>&#127881; Great job! &#127881;</h2>
+      <h2 id="doneTitle">&#127881; Great job! &#127881;</h2>
       <p id="doneTxt"></p>
       <button class="go" id="bAgain">&#9654; Play Again</button>
     </div>
@@ -101,6 +105,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1446;color:#fff;fon
       <div class="opts" id="optOct"><button data-o="1">1 Octave</button><button data-o="2">2 Octaves</button></div>
       <h2>Practice</h2>
       <div class="opts" id="optMode">
+        <button data-mode="mario" class="star">&#11088; Super Mario Theme &#127812;</button>
         <button data-mode="up">C Scale Up</button>
         <button data-mode="updown">C Scale Up &amp; Down</button>
         <button data-mode="five">5-Finger Walk</button>
@@ -186,10 +191,24 @@ function playTone(m,dur){
 var cv=$('cv'), ctx=cv.getContext('2d'), W=300, H=200, HY=197;
 var notes=[], cur=0, scroll=0, stars=0, finished=false, waiting=false, particles=[], doneTimer=0;
 var GAP=88, BARH=56, SPEED=175;
+/* Super Mario Bros. overworld theme (Koji Kondo), opening + first phrase, original pitches.
+   [midi, eighth-notes since previous note start] - E5 E5 E5 C5 E5 G5 G4 | C5 G4 E4 A4 B4 Bb4 A4 G4 E5 G5 A5 F5 G5 E5 C5 D5 B4 */
+var MARIO=[[76,0],[76,1],[76,2],[72,2],[76,1],[79,1],[67,4],
+ [72,3],[67,3],[64,3],[69,3],[71,2],[70,2],[69,1],[67,2],[76,1.5],[79,1.5],[81,1.5],[77,2],[79,1],[76,2],[72,2],[74,1],[71,1]];
+var offs=[];
+function buildOffs(){
+  offs=[]; var i, o=0;
+  for(i=0;i<notes.length;i++){
+    if(i>0) o+= (mode==='mario') ? GAP*(0.6+0.3*MARIO[i][1]) : GAP;
+    offs.push(o);
+  }
+}
+function off(i){return offs[i]||0;}
 function seq(){
   var top=BASE+12*octaves, maj=[0,2,4,5,7,9,11], up=[], o, i;
   for(o=0;o<octaves;o++) for(i=0;i<maj.length;i++) up.push(BASE+12*o+maj[i]);
   up.push(top);
+  if(mode==='mario') return MARIO.map(function(x){return x[0];});
   if(mode==='up') return up;
   if(mode==='updown') return up.concat(up.slice(0,-1).reverse());
   if(mode==='five'){ var f=[0,2,4,5,7,5,4,2,0], r=[]; for(o=0;o<octaves;o++) for(i=0;i<f.length;i++) r.push(BASE+12*o+f[i]); return r; }
@@ -199,14 +218,14 @@ function seq(){
 var starN=$('starN');
 function setStars(n){stars=n;starN.textContent=n;}
 function restart(){
-  notes=seq(); cur=0; scroll=-Math.max(H*0.55,140); finished=false; waiting=false; particles=[];
+  notes=seq(); buildOffs(); cur=0; scroll=-Math.max(H*0.55,140); finished=false; waiting=false; particles=[];
   clearTimeout(doneTimer); $('done').hidden=true; setStars(0);
-  latchPc=-1; micFresh=true; tgtKey=-1; tgtWait=false;
+  latchPc=-1; latchM=-1; micFresh=true; tgtKey=-1; tgtWait=false;
   setPrompt('');
 }
-function visible(i){return (HY-(i*GAP-scroll))>0;}
+function visible(i){return (HY-(off(i)-scroll))>0;}
 
-var latchPc=-1, micFresh=true, tgtKey=-1, tgtWait=false;
+var latchPc=-1, latchM=-1, micFresh=true, tgtKey=-1, tgtWait=false;
 function flash(m,wrong){
   var el=keyEl[m]; if(!el) return;
   var cls=wrong?'wrong':'down'; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
@@ -229,11 +248,12 @@ function tryHit(m,src){
   if(!ok){ if(src==='tap') flash(m,true); return false; }
   if(!visible(cur)) return false;
   sparkle(t); if(src==='mic') flash(t,false);
-  setStars(stars+1); latchPc=t%12; micFresh=false; cur++;
+  setStars(stars+1); latchPc=m%12; latchM=m; micFresh=false; cur++;
   if(cur>=notes.length){ finished=true; doneTimer=setTimeout(showDone,600); }
   return true;
 }
 function showDone(){
+  $('doneTitle').innerHTML=(mode==='mario')?'&#127812; Wahoo! You played the Mario song! &#127812;':'&#127881; Great job! &#127881;';
   $('doneTxt').textContent='You played all '+notes.length+' notes!  \u2605 '+stars;
   $('done').hidden=false; setPrompt('');
   for(var i=0;i<4;i++) setTimeout(function(){sparkle(BASE+Math.floor(Math.random()*12*octaves));},i*180);
@@ -267,7 +287,7 @@ document.addEventListener('touchmove',function(e){ if(!(e.target.closest&&e.targ
 
 /* ---------- microphone pitch detection (YIN) ---------- */
 var stream=null, msrc=null, analyser=null, tbuf=null, dBuf=new Float32Array(2049);
-var cand=-1, cnt=0, heard=-1, heardAt=0, lastDet=0, lvlSm=0, GATE=0.01;
+var lastRms=0, cand=-1, cnt=0, heard=-1, heardAt=0, lastDet=0, lvlSm=0, GATE=0.01;
 function yin(buf,sr){
   var Wn=2048, maxTau=Math.min(Math.floor(sr/110),2047), minTau=Math.max(2,Math.floor(sr/2200)), TH=0.15;
   var d=dBuf, run=0, found=-1, last=0, tau, j, diff, sum;
@@ -322,6 +342,8 @@ function detect(now){
   var s=0, i, n=tbuf.length; for(i=0;i<n;i++) s+=tbuf[i]*tbuf[i];
   var rms=Math.sqrt(s/n);
   lvlSm=Math.max(Math.min(1,rms*7),lvlSm*0.8);
+  if(rms>GATE&&rms>lastRms*1.6+0.004) micFresh=true; /* a fresh key strike (e.g. E E E) */
+  lastRms=rms;
   $('lvlFill').style.width=Math.round(lvlSm*100)+'%';
   if(now-lastSynthAt<650){ cnt=0; cand=-1; return; } /* ignore our own synth tone */
   var midi=-1;
@@ -333,8 +355,9 @@ function detect(now){
   if(cnt===0) micFresh=true;
   if(cnt>=3){
     heard=midi; heardAt=now;
-    if(midi%12!==latchPc) micFresh=true;
-    if(midi%12===latchPc&&!micFresh) return;
+    var same=(mode==='free')?(midi%12===latchPc):(midi===latchM);
+    if(!same) micFresh=true;
+    if(same&&!micFresh) return;
     if(mode==='free'){
       var km=-1, k;
       if(anyOct){ for(k=BASE;k<=BASE+12*octaves;k++) if(k%12===midi%12){km=k;break;} }
@@ -365,7 +388,7 @@ function draw(now,dt){
   ctx.fillStyle='#ffd23f'; ctx.fillRect(0,HY-1,W,3);
   var pulse=0.5+0.5*Math.sin(now/130);
   for(i=cur;i<notes.length;i++){
-    var bottom=HY-(i*GAP-scroll); if(bottom<0) break; if(bottom-BARH>H) continue;
+    var bottom=HY-(off(i)-scroll); if(bottom<0) break; if(bottom-BARH>H) continue;
     m=notes[i]; x=xPct[m]*W/100;
     var bw=(isBlack(m)?0.5:0.76)*wPx, isT=(i===cur&&waiting), top=bottom-BARH;
     ctx.save();
@@ -397,7 +420,7 @@ var lastT=0, lastHearT=0;
 function loop(ts){
   var dt=Math.min(0.05,(ts-lastT)/1000||0.016); lastT=ts;
   if(!menuOpen&&!finished&&notes.length){
-    var tgt=cur*GAP; if(scroll<tgt) scroll=Math.min(tgt,scroll+SPEED*dt);
+    var tgt=off(cur); if(scroll<tgt) scroll=Math.min(tgt,scroll+SPEED*dt);
     waiting=scroll>=tgt-0.5;
   } else waiting=false;
   /* target highlight + prompt */
@@ -443,8 +466,20 @@ $('bRes').addEventListener('click',function(){restart();});
 $('bAgain').addEventListener('click',function(){restart();});
 $('bMenu').addEventListener('click',openMenu);
 $('bGo').addEventListener('click',function(){closeMenu();restart();});
-$('optOct').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;octaves=+b.dataset.o;newGame();});
-$('optMode').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;mode=b.dataset.mode;restart();refreshUI();});
+var savedOct=0;
+function setMode(md){
+  mode=md;
+  if(md==='mario'){ if(octaves!==2){ savedOct=octaves; octaves=2; newGame(); return; } }
+  else if(savedOct){ var o=savedOct; savedOct=0; if(o!==octaves){ octaves=o; newGame(); return; } }
+  restart(); refreshUI();
+}
+$('optOct').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  if(mode==='mario'&&+b.dataset.o===1){ toast('\uD83C\uDF44 The Mario song uses notes up to the high A, so it needs 2 octaves. Pick another practice mode to use 1 octave!',6000); return; }
+  savedOct=0; octaves=+b.dataset.o; newGame();
+});
+$('optMode').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;setMode(b.dataset.mode);});
+$('bMario').addEventListener('click',function(){ closeMenu(); setMode('mario'); });
 
 build(); resize(); restart(); refreshUI();
 requestAnimationFrame(loop);
