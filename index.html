@@ -70,6 +70,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1446;color:#fff;fon
 .opts button.star.sel{background:linear-gradient(#ff7a6d,#e8343f);border-color:#fff;box-shadow:0 0 14px #ffd23f}
 .opts button.star.zelda{background:linear-gradient(#34c06a,#1b8a45)}
 .opts button.star.zelda.sel{background:linear-gradient(#4ee08a,#22a455)}
+.opts button.star.zelda2{background:linear-gradient(#22b8c9,#0f7f8f)}
+.opts button.star.zelda2.sel{background:linear-gradient(#3fd6e8,#1596a8)}
+.opts button.star.time{background:linear-gradient(#9b6bff,#5b2fc9)}
+.opts button.star.time.sel{background:linear-gradient(#b58cff,#7142e6)}
 .btn.zelda{background:linear-gradient(#34c06a,#1b8a45);box-shadow:0 0 0 2px #ffd23f inset}
 @media (max-width:430px){.rt{display:none}}
 .btn.mario{background:linear-gradient(#ff5a4d,#d62f2f);box-shadow:0 0 0 2px #ffd23f inset}
@@ -112,6 +116,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1446;color:#fff;fon
       <div class="opts" id="optMode">
         <button data-mode="mario" class="star">&#11088; Super Mario Theme &#127812;</button>
         <button data-mode="zelda" class="star zelda">&#128481;&#65039; Zelda Theme &#128737;&#65039;</button>
+        <button data-mode="zelda2" class="star zelda2">&#127916; Zelda (Easy Tutorial)</button>
+        <button data-mode="time" class="star time">&#9203; Song of Time</button>
         <button data-mode="up">C Scale Up</button>
         <button data-mode="updown">C Scale Up &amp; Down</button>
         <button data-mode="five">5-Finger Walk</button>
@@ -238,7 +244,73 @@ var ZELDA=[[69,0],
  [72,2],
  [74,3],
  [76,1]];
-function isSong(){return mode==='mario'||mode==='zelda';}
+/* Zelda (Easy Tutorial) - transcribed from the Pianofly "How to Play The Legend of Zelda Main Theme: Easy Beginner Tutorial" Short
+   (lit keys + falling note letters, video key of A). Original pitch E4-A5; black keys C#5 and D#5 only at the very end.
+   [midi, seconds since previous note onset in the video] - quick repeated notes collapsed. */
+var ZELDA2=[[69,0],
+ [69,1.2],
+ [69,0.68],
+ [67,0.24],
+ [69,0.16],
+ [69,0.76],
+ [69,0.68],
+ [67,0.24],
+ [69,0.16],
+ [64,1.64],
+ [64,0.48],
+ [64,0.48],
+ [64,0.44],
+ [69,0.2],
+ [64,0.44],
+ [69,0.72],
+ [71,0.36],
+ [73,0.08],
+ [74,0.12],
+ [76,0.12],
+ [76,1.16],
+ [77,0.4],
+ [79,0.16],
+ [81,0.12],
+ [81,1.16],
+ [79,0.4],
+ [77,0.16],
+ [79,0.16],
+ [77,0.32],
+ [76,0.12],
+ [74,1.4],
+ [76,0.32],
+ [77,0.12],
+ [76,0.92],
+ [74,0.24],
+ [72,0.24],
+ [74,0.32],
+ [76,0.12],
+ [74,0.92],
+ [72,0.24],
+ [71,0.24],
+ [73,0.36],
+ [75,0.12]];
+/* Song of Time (Zelda: Ocarina of Time) - from the Swampy Songs easy tutorial Short (white keys only, C4-C5, 1 octave).
+   A D F A D F A C B G F G A D C E D */
+var TIME=[[69,0],
+ [62,0.6],
+ [65,1.2],
+ [69,0.6],
+ [62,0.6],
+ [65,1.24],
+ [69,0.6],
+ [72,0.28],
+ [71,0.28],
+ [67,0.6],
+ [65,0.6],
+ [67,0.28],
+ [69,0.32],
+ [62,0.56],
+ [60,0.64],
+ [64,0.28],
+ [62,0.24]];
+function needs2(md){return md==='mario'||md==='zelda'||md==='zelda2';}
+function isSong(){return needs2(mode);}
 var offs=[];
 function buildOffs(){
   offs=[]; var i, o=0;
@@ -246,6 +318,8 @@ function buildOffs(){
     if(i>0){
       if(mode==='mario') o+=GAP*(0.6+0.3*MARIO[i][1]);
       else if(mode==='zelda') o+=GAP*Math.min(2.8,Math.max(0.9,0.8+0.1*ZELDA[i][1]));
+      else if(mode==='zelda2') o+=GAP*Math.min(2.8,Math.max(0.9,0.7+1.8*ZELDA2[i][1]));
+      else if(mode==='time') o+=GAP*Math.min(2.8,Math.max(0.9,0.7+1.8*TIME[i][1]));
       else o+=GAP;
     }
     offs.push(o);
@@ -258,6 +332,8 @@ function seq(){
   up.push(top);
   if(mode==='mario') return MARIO.map(function(x){return x[0];});
   if(mode==='zelda') return ZELDA.map(function(x){return x[0];});
+  if(mode==='zelda2') return ZELDA2.map(function(x){return x[0];});
+  if(mode==='time') return TIME.map(function(x){return x[0];});
   if(mode==='up') return up;
   if(mode==='updown') return up.concat(up.slice(0,-1).reverse());
   if(mode==='five'){ var f=[0,2,4,5,7,5,4,2,0], r=[]; for(o=0;o<octaves;o++) for(i=0;i<f.length;i++) r.push(BASE+12*o+f[i]); return r; }
@@ -302,7 +378,7 @@ function tryHit(m,src){
   return true;
 }
 function showDone(){
-  $('doneTitle').innerHTML=(mode==='mario')?'&#127812; Wahoo! You played the Mario song! &#127812;':(mode==='zelda')?'&#128481;&#65039; You found the secret! You played the Zelda song! &#128737;&#65039;':'&#127881; Great job! &#127881;';
+  $('doneTitle').innerHTML=(mode==='mario')?'&#127812; Wahoo! You played the Mario song! &#127812;':(mode==='zelda2')?'&#127984; Hero of Hyrule! You played the Zelda tutorial song! &#11088;':(mode==='time')?'&#9203; Time travel complete! You played the Song of Time! &#127775;':(mode==='zelda')?'&#128481;&#65039; You found the secret! You played the Zelda song! &#128737;&#65039;':'&#127881; Great job! &#127881;';
   $('doneTxt').textContent='You played all '+notes.length+' notes!  \u2605 '+stars;
   $('done').hidden=false; setPrompt('');
   for(var i=0;i<4;i++) setTimeout(function(){sparkle(BASE+Math.floor(Math.random()*12*octaves));},i*180);
@@ -518,7 +594,7 @@ $('bGo').addEventListener('click',function(){closeMenu();restart();});
 var savedOct=0;
 function setMode(md){
   mode=md;
-  if(md==='mario'||md==='zelda'){ if(octaves!==2){ savedOct=octaves; octaves=2; newGame(); return; } }
+  if(needs2(md)){ if(octaves!==2){ savedOct=octaves; octaves=2; newGame(); return; } }
   else if(savedOct){ var o=savedOct; savedOct=0; if(o!==octaves){ octaves=o; newGame(); return; } }
   restart(); refreshUI();
 }
