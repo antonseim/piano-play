@@ -201,12 +201,43 @@ var GAP=88, BARH=56, SPEED=175;
    [midi, eighth-notes since previous note start] - E5 E5 E5 C5 E5 G5 G4 | C5 G4 E4 A4 B4 Bb4 A4 G4 E5 G5 A5 F5 G5 E5 C5 D5 B4 */
 var MARIO=[[76,0],[76,1],[76,2],[72,2],[76,1],[79,1],[67,4],
  [72,3],[67,3],[64,3],[69,3],[71,2],[70,2],[69,1],[67,2],[76,1.5],[79,1.5],[81,1.5],[77,2],[79,1],[76,2],[72,2],[74,1],[71,1]];
-/* The Legend of Zelda main (overworld) theme (Koji Kondo), intro + heroic phrase.
-   Source key is Bb; transposed UP 2 semitones to C so only Bb and Ab (2 black keys) are needed. Range G4-C6.
-   [midi, sixteenths since previous note start] (quarter note = 4, long notes + rests give big gaps)
-   C5 G4 G4 C5 Bb4 Ab4 Bb4 | C5 G4 C5 D5 E5 F5 G5 Ab5 Bb5 C6 Bb5 Ab5 Bb5 Ab5 G5 (rest after Bb4 hold) */
-var ZELDA=[[72,0],[67,12],[67,2],[72,2],[70,2],[68,1],[70,1],
- [72,28],[67,4],[72,6],[74,3],[76,1],[77,1],[79,1],[80,14],[82,1],[84,1],[82,16],[80,2],[82,1],[80,3],[79,1]];
+/* The Legend of Zelda Main Theme (Easy) - Koji Kondo, simplified from the MuseScore beginner arrangement in A
+   (no key signature). Bars 1-10, original pitch (E4-A5, only C#5 is a black key). Cross-checked vs the Arduino main-theme table (Bb -> A).
+   [midi, sixteenths since previous note start] (quarter = 4; long notes and rests make bigger gaps)
+   A4 A4 A4 G4 A4 | E4 E4 E4 | A4 E4 A4 B4 C#5 D5 E5(long) | E5 F5 G5 A5(long) | A5 G5 F5 G5 F5 E5(long) | D5 E5 F5(long) E5 D5 | C5 D5 E5(long, end) */
+var ZELDA=[[69,0],
+ [69,12],
+ [69,6],
+ [67,4],
+ [69,2],
+ [64,12],
+ [64,2],
+ [64,2],
+ [69,6],
+ [64,4],
+ [69,6],
+ [71,3],
+ [73,1],
+ [74,1],
+ [76,1],
+ [76,10],
+ [77,2],
+ [79,2],
+ [81,2],
+ [81,10],
+ [79,2],
+ [77,2],
+ [79,2],
+ [77,3],
+ [76,1],
+ [74,12],
+ [76,3],
+ [77,1],
+ [76,8],
+ [74,2],
+ [72,2],
+ [74,3],
+ [76,1]];
 function isSong(){return mode==='mario'||mode==='zelda';}
 var offs=[];
 function buildOffs(){
