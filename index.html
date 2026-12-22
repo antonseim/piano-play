@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Piano Play</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Piano Play">
+<meta name="theme-color" content="#1b1446">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%B9%3C/text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#1b1446;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","Helvetica Neue",system-ui,sans-serif;touch-action:none;overscroll-behavior:none}
+#app{position:fixed;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:linear-gradient(#2a1d6e,#150f38)}
+#top{display:flex;flex-wrap:wrap;gap:6px;padding:6px 8px;align-items:center}
+.pill{background:rgba(255,255,255,.14);border-radius:999px;padding:7px 12px;font-weight:800;font-size:16px;white-space:nowrap}
+.pill b{color:#ffd23f}
+.btn{appearance:none;-webkit-appearance:none;border:0;border-radius:999px;padding:8px 13px;font:700 14px/1 inherit;font-family:inherit;color:#fff;background:rgba(255,255,255,.18);touch-action:none;white-space:nowrap}
+.btn:active{transform:scale(.95)}
+.btn.on{background:#e8343f;box-shadow:0 0 0 2px #fff6 inset}
+.btn.grow{flex:1 1 auto}
+.btn.sm{padding:6px 10px;font-size:13px}
+#status{display:flex;align-items:center;gap:8px;padding:0 10px 4px;font-size:15px;font-weight:700}
+#lvl{width:70px;height:10px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden;flex:none}
+#lvlFill{display:block;height:100%;width:0;background:linear-gradient(90deg,#4ade80,#ffd23f,#ef4444);border-radius:6px}
+#hear{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hear.yes{color:#7dffb0}
+#wrap{position:relative;flex:1 1 0;min-height:60px}
+#cv{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#prompt{position:absolute;left:0;right:0;top:8px;text-align:center;pointer-events:none;font-weight:900;font-size:clamp(22px,6vw,38px);text-shadow:0 2px 10px #000a}
+#prompt span{display:inline-block;border-radius:999px;padding:4px 18px;background:rgba(0,0,0,.35)}
+#prompt.wait span{background:var(--pc,#e8343f);animation:bump .7s infinite}
+@keyframes bump{50%{transform:scale(1.1)}}
+#done{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(20,10,60,.78);text-align:center;z-index:5}
+#done h2{margin:0;font-size:clamp(30px,8vw,52px)}
+#done p{margin:0;font-size:22px}
+.go{appearance:none;-webkit-appearance:none;border:0;border-radius:18px;padding:14px 28px;font:900 20px/1 inherit;font-family:inherit;color:#fff;background:linear-gradient(#34d399,#059669);box-shadow:0 4px 0 #047857;touch-action:manipulation}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #047857}
+#kb{position:relative;flex:none;height:clamp(120px,31vh,250px);background:#111;border-top:3px solid #ffd23f}
+.key{position:absolute;top:0;touch-action:none;cursor:pointer}
+.key.w{bottom:0;background:linear-gradient(#fff,#f1f1f1 85%,#d8d8d8);border:1px solid #888;border-top:0;border-radius:0 0 10px 10px;z-index:1}
+.key.b{height:62%;background:linear-gradient(#444,#000 90%);border:1px solid #000;border-top:0;border-radius:0 0 7px 7px;z-index:2;box-shadow:0 3px 4px #0008}
+.key.down.w{background:linear-gradient(var(--c),#fff)}
+.key.down.b{background:var(--c)}
+.key.target.w{background:linear-gradient(var(--c) ,#fff 90%)}
+.key.target.b{background:var(--c)}
+.key.wait{animation:pulse .8s infinite}
+@keyframes pulse{0%,100%{box-shadow:inset 0 0 14px var(--c),0 0 0 0 var(--c)}50%{box-shadow:inset 0 0 34px var(--c),0 0 22px 7px var(--c)}}
+.key.wrong{animation:shake .25s}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.lbl{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);width:min(34px,80%);aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(10px,3.4vw,17px);color:#fff;background:var(--c);text-shadow:0 1px 2px #0007;pointer-events:none}
+.tap{display:none;position:absolute;left:50%;transform:translateX(-50%);padding:2px 6px;border-radius:8px;background:#111;color:#fff;font:900 clamp(9px,2.8vw,13px)/1.2 inherit;pointer-events:none}
+.key.w .tap{bottom:min(46px,22%)}
+.key.b .tap{bottom:6px;background:#fff;color:#000}
+.key.wait .tap{display:block;animation:bump .7s infinite}
+#menu{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(10,5,40,.82);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#menu .card{width:min(92vw,520px);max-height:94%;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:#2b2070;border-radius:22px;padding:16px 18px 18px;text-align:center;box-shadow:0 10px 40px #000a}
+#menu h1{margin:0 0 2px;font-size:30px}
+#menu h2{margin:12px 0 6px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#bfb6ff}
+#menu .sub{margin:0;color:#d9d4ff;font-size:15px}
+.opts{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+.opts button{appearance:none;-webkit-appearance:none;border:2px solid transparent;border-radius:14px;padding:10px 13px;font:800 15px/1.1 inherit;font-family:inherit;color:#fff;background:rgba(255,255,255,.14);touch-action:pan-y}
+.opts button.sel{background:#7c5cff;border-color:#fff}
+#menu .go{margin-top:16px;width:100%}
+#toast{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 56px);z-index:30;background:#fff;color:#222;border-radius:16px;padding:12px 14px;font-size:15px;font-weight:600;line-height:1.35;box-shadow:0 6px 24px #0008}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <div class="pill">&#9733; <b id="starN">0</b></div>
+    <button class="btn grow" id="bMic">&#127908; Listen to Piano</button>
+    <button class="btn" id="bSnd">&#128266; Sound On</button>
+    <button class="btn" id="bRes">&#8635; Restart</button>
+    <button class="btn" id="bMenu">&#9881;</button>
+  </div>
+  <div id="status" hidden>
+    <div id="lvl"><i id="lvlFill"></i></div>
+    <span id="hear">Hearing: &hellip;</span>
+    <button class="btn sm" id="bAny">Any Octave &#10003;</button>
+  </div>
+  <div id="wrap">
+    <canvas id="cv"></canvas>
+    <div id="prompt"></div>
+    <div id="done" hidden>
+      <h2>&#127881; Great job! &#127881;</h2>
+      <p id="doneTxt"></p>
+      <button class="go" id="bAgain">&#9654; Play Again</button>
+    </div>
+  </div>
+  <div id="kb"></div>
+  <div id="menu">
+    <div class="card">
+      <h1>&#127929; Piano Play</h1>
+      <p class="sub">Play the right key and the music moves on!</p>
+      <h2>Keys</h2>
+      <div class="opts" id="optOct"><button data-o="1">1 Octave</button><button data-o="2">2 Octaves</button></div>
+      <h2>Practice</h2>
+      <div class="opts" id="optMode">
+        <button data-mode="up">C Scale Up</button>
+        <button data-mode="updown">C Scale Up &amp; Down</button>
+        <button data-mode="five">5-Finger Walk</button>
+        <button data-mode="black">Black-Key Scale (F#)</button>
+        <button data-mode="free">Free Play</button>
+      </div>
+      <h2>Listen &amp; Sound</h2>
+      <div class="opts">
+        <button id="mMic">&#127908; Listen to Piano</button>
+        <button id="mAny">Any Octave</button>
+        <button id="mSnd">&#128266; Sound On</button>
+      </div>
+      <button class="go" id="bGo">&#9654; Let's Play!</button>
+    </div>
+  </div>
+  <div id="toast" hidden></div>
+</div>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+var HUES=[0,15,30,45,60,120,150,190,220,250,270,290];
+function isBlack(m){var p=m%12;return p===1||p===3||p===6||p===8||p===10;}
+function nameOf(m){return NAMES[m%12]+(Math.floor(m/12)-1);}
+function col(m,l){return 'hsl('+HUES[m%12]+',90%,'+(l||58)+'%)';}
+
+var BASE=60, octaves=1, mode='up', soundOn=true, anyOct=true, micOn=false, menuOpen=true;
+
+/* ---------- keyboard ---------- */
+var kb=$('kb'), keyEl={}, xPct={}, nW=8;
+function build(){
+  kb.innerHTML=''; keyEl={}; xPct={};
+  var top=BASE+12*octaves, wi=0, m;
+  for(m=BASE;m<=top;m++){ if(!isBlack(m)) wi++; }
+  nW=wi; var w=100/nW; wi=0;
+  for(m=BASE;m<=top;m++){
+    var el=document.createElement('div'), black=isBlack(m), c;
+    el.className='key '+(black?'b':'w'); el.dataset.m=m; el.style.setProperty('--c',col(m,black?55:62));
+    if(black){ c=wi*w; xPct[m]=c; el.style.left=(c-w*0.3)+'%'; el.style.width=(w*0.6)+'%'; el.innerHTML='<span class="tap">TAP</span>'; }
+    else { c=(wi+0.5)*w; xPct[m]=c; el.style.left=(wi*w)+'%'; el.style.width=w+'%'; el.innerHTML='<span class="tap">TAP</span><span class="lbl">'+NAMES[m%12]+'</span>'; wi++; }
+    el.title=nameOf(m);
+    kb.appendChild(el); keyEl[m]=el;
+  }
+}
+
+/* ---------- audio (synth) ---------- */
+var ac=null, master=null, silentEl=null, unlocked=false, lastSynthAt=0;
+function silentWavUrl(){
+  var n=4410,b=new ArrayBuffer(44+n*2),v=new DataView(b);
+  function s(o,t){for(var i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));}
+  s(0,'RIFF');v.setUint32(4,36+n*2,true);s(8,'WAVE');s(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,44100,true);v.setUint32(28,88200,true);v.setUint16(32,2,true);v.setUint16(34,16,true);s(36,'data');v.setUint32(40,n*2,true);
+  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}));
+}
+function ensureAudio(){
+  try{
+    if(!ac){
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      ac=new AC(); master=ac.createGain(); master.gain.value=0.9; master.connect(ac.destination);
+    }
+    if(ac.state!=='running'&&ac.resume) ac.resume();
+    if(!unlocked){
+      var b=ac.createBuffer(1,1,22050), s=ac.createBufferSource(); s.buffer=b; s.connect(ac.destination); s.start(0);
+      try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+      try{ if(!silentEl){ silentEl=new Audio(silentWavUrl()); silentEl.loop=true; silentEl.volume=0.01; } var p=silentEl.play(); if(p&&p.catch) p.catch(function(){}); }catch(e){}
+      unlocked=true;
+    }
+  }catch(e){}
+}
+['touchend','pointerup','click','keydown'].forEach(function(ev){document.addEventListener(ev,ensureAudio,true);});
+function playTone(m,dur){
+  if(!soundOn) return; ensureAudio(); if(!ac) return;
+  dur=dur||1.5; var t=ac.currentTime, f=440*Math.pow(2,(m-69)/12);
+  var g=ac.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.38,t+0.008); g.gain.exponentialRampToValueAtTime(0.0008,t+dur); g.connect(master);
+  [['triangle',1,1],['sine',2,0.35],['sine',3,0.15],['sine',4,0.07]].forEach(function(p){
+    var o=ac.createOscillator(), og=ac.createGain(); o.type=p[0]; o.frequency.value=f*p[1]; og.gain.value=p[2]; o.connect(og); og.connect(g); o.start(t); o.stop(t+dur+0.05);
+  });
+  lastSynthAt=performance.now();
+}
+
+/* ---------- game state ---------- */
+var cv=$('cv'), ctx=cv.getContext('2d'), W=300, H=200, HY=197;
+var notes=[], cur=0, scroll=0, stars=0, finished=false, waiting=false, particles=[], doneTimer=0;
+var GAP=88, BARH=56, SPEED=175;
+function seq(){
+  var top=BASE+12*octaves, maj=[0,2,4,5,7,9,11], up=[], o, i;
+  for(o=0;o<octaves;o++) for(i=0;i<maj.length;i++) up.push(BASE+12*o+maj[i]);
+  up.push(top);
+  if(mode==='up') return up;
+  if(mode==='updown') return up.concat(up.slice(0,-1).reverse());
+  if(mode==='five'){ var f=[0,2,4,5,7,5,4,2,0], r=[]; for(o=0;o<octaves;o++) for(i=0;i<f.length;i++) r.push(BASE+12*o+f[i]); return r; }
+  if(mode==='black'){ return octaves===1?[61,63,66,68,70]:[66,68,70,73,75,78,80,82]; }
+  return [];
+}
+var starN=$('starN');
+function setStars(n){stars=n;starN.textContent=n;}
+function restart(){
+  notes=seq(); cur=0; scroll=-Math.max(H*0.55,140); finished=false; waiting=false; particles=[];
+  clearTimeout(doneTimer); $('done').hidden=true; setStars(0);
+  latchPc=-1; micFresh=true; tgtKey=-1; tgtWait=false;
+  setPrompt('');
+}
+function visible(i){return (HY-(i*GAP-scroll))>0;}
+
+var latchPc=-1, micFresh=true, tgtKey=-1, tgtWait=false;
+function flash(m,wrong){
+  var el=keyEl[m]; if(!el) return;
+  var cls=wrong?'wrong':'down'; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+  setTimeout(function(){el.classList.remove(cls);},wrong?260:170);
+}
+function sparkle(m){
+  var x=(xPct[m]||50)*W/100, i;
+  for(i=0;i<26;i++){
+    var a=Math.random()*Math.PI*2, sp=60+Math.random()*220;
+    particles.push({x:x,y:HY-4,vx:Math.cos(a)*sp,vy:-Math.abs(Math.sin(a))*sp*1.1-40,life:0.9+Math.random()*0.5,max:1.4,c:'hsl('+Math.floor(Math.random()*360)+',95%,62%)',s:3+Math.random()*5});
+  }
+}
+function tryHit(m,src){
+  if(menuOpen||finished) return false;
+  if(mode==='free'){
+    setStars(stars+1); sparkle(m); latchPc=m%12; micFresh=false; return true;
+  }
+  if(cur>=notes.length) return false;
+  var t=notes[cur], ok=(src==='mic'&&anyOct)?(m%12===t%12):(m===t);
+  if(!ok){ if(src==='tap') flash(m,true); return false; }
+  if(!visible(cur)) return false;
+  sparkle(t); if(src==='mic') flash(t,false);
+  setStars(stars+1); latchPc=t%12; micFresh=false; cur++;
+  if(cur>=notes.length){ finished=true; doneTimer=setTimeout(showDone,600); }
+  return true;
+}
+function showDone(){
+  $('doneTxt').textContent='You played all '+notes.length+' notes!  \u2605 '+stars;
+  $('done').hidden=false; setPrompt('');
+  for(var i=0;i<4;i++) setTimeout(function(){sparkle(BASE+Math.floor(Math.random()*12*octaves));},i*180);
+}
+var promptKey='';
+function setPrompt(txt,wait,m){
+  var key=txt+'|'+(wait?1:0)+'|'+m; if(key===promptKey) return; promptKey=key;
+  var p=$('prompt'); p.className=wait?'wait':''; p.style.setProperty('--pc',m>=0?col(m,50):'#e8343f');
+  p.innerHTML=txt?'<span>'+txt+'</span>':'';
+}
+
+/* ---------- user input ---------- */
+var lastPress={}, pdSeen={};
+function userPress(m){
+  var n=performance.now(); if(n-(lastPress[m]||0)<120) return; lastPress[m]=n;
+  ensureAudio(); playTone(m); flash(m,false); tryHit(m,'tap');
+}
+function keyOf(e){var el=e.target&&e.target.closest?e.target.closest('.key'):null;return el?+el.dataset.m:-1;}
+kb.addEventListener('pointerdown',function(e){var m=keyOf(e); if(m<0) return; e.preventDefault(); pdSeen[m]=true; userPress(m);});
+kb.addEventListener('click',function(e){var m=keyOf(e); if(m<0) return; ensureAudio(); if(pdSeen[m]){pdSeen[m]=false;return;} userPress(m);});
+var WHITEK='asdfghjkl;\'', BLACKK={w:61,e:63,t:66,y:68,u:70,o:73,p:75};
+document.addEventListener('keydown',function(e){
+  if(e.repeat||e.metaKey||e.ctrlKey||e.altKey) return;
+  var k=e.key.toLowerCase(), m=-1, i;
+  if(k==='c') m=60; else if((i=WHITEK.indexOf(k))>=0){ var wh=[0,2,4,5,7,9,11,12,14,16,17], v=wh[i]; if(v!==undefined) m=BASE+v; }
+  else if(BLACKK[k]!==undefined) m=BLACKK[k];
+  if(m>=0&&keyEl[m]){ e.preventDefault(); if(!menuOpen) userPress(m); }
+});
+document.addEventListener('touchmove',function(e){ if(!(e.target.closest&&e.target.closest('#menu .card'))) e.preventDefault(); },{passive:false});
+['gesturestart','gesturechange','dblclick'].forEach(function(ev){document.addEventListener(ev,function(e){e.preventDefault();});});
+
+/* ---------- microphone pitch detection (YIN) ---------- */
+var stream=null, msrc=null, analyser=null, tbuf=null, dBuf=new Float32Array(2049);
+var cand=-1, cnt=0, heard=-1, heardAt=0, lastDet=0, lvlSm=0, GATE=0.01;
+function yin(buf,sr){
+  var Wn=2048, maxTau=Math.min(Math.floor(sr/110),2047), minTau=Math.max(2,Math.floor(sr/2200)), TH=0.15;
+  var d=dBuf, run=0, found=-1, last=0, tau, j, diff, sum;
+  d[0]=1;
+  for(tau=1;tau<=maxTau;tau++){
+    sum=0; for(j=0;j<Wn;j++){diff=buf[j]-buf[j+tau];sum+=diff*diff;}
+    run+=sum; d[tau]=run>0?sum*tau/run:1; last=tau;
+    if(found<0){ if(tau>=minTau&&d[tau]<TH) found=tau; }
+    else { if(d[tau]<d[found]) found=tau; else break; }
+  }
+  if(found<0) return null;
+  var x0=found>1?d[found-1]:d[found], x2=(found+1<=last)?d[found+1]:d[found], den=x0+x2-2*d[found];
+  var bt=found+(den!==0?(x0-x2)/(2*den):0);
+  return {f:sr/bt, clarity:1-d[found]};
+}
+function toast(msg,ms){
+  var t=$('toast'); t.textContent=msg; t.hidden=false; clearTimeout(toast.h); toast.h=setTimeout(function(){t.hidden=true;},ms||10000);
+}
+$('toast').addEventListener('click',function(){this.hidden=true;});
+function startMic(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    toast('\uD83C\uDFA4 This browser cannot use the microphone here. Open this page in Safari on your iPhone (https), or just tap the keys!'); return;
+  }
+  ensureAudio();
+  try{ if(navigator.audioSession) navigator.audioSession.type='play-and-record'; }catch(e){}
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}).then(function(s){
+    if(!ac){ s.getTracks().forEach(function(t){t.stop();}); toast('Audio is not available in this browser. You can still tap the keys!'); return; }
+    if(ac.state!=='running'&&ac.resume) ac.resume();
+    stream=s; msrc=ac.createMediaStreamSource(s); analyser=ac.createAnalyser(); analyser.fftSize=4096; analyser.smoothingTimeConstant=0;
+    msrc.connect(analyser); tbuf=new Float32Array(analyser.fftSize);
+    micOn=true; cand=-1; cnt=0; heard=-1; micFresh=true; refreshUI();
+  }).catch(function(err){
+    var n=err&&err.name; micOn=false; refreshUI();
+    if(n==='NotAllowedError'||n==='SecurityError'||n==='PermissionDeniedError')
+      toast('\uD83C\uDFA4 The microphone is blocked. On iPhone tap the "aA" in the address bar \u2192 Website Settings \u2192 Microphone \u2192 Allow (or Settings \u2192 Safari \u2192 Microphone). You can still tap the keys!',14000);
+    else if(n==='NotFoundError'||n==='OverconstrainedError')
+      toast('\uD83C\uDFA4 No microphone was found on this device. You can still tap the keys!');
+    else toast('\uD83C\uDFA4 Could not start the microphone ('+(n||'error')+'). You can still tap the keys!');
+  });
+}
+function stopMic(){
+  micOn=false;
+  try{ if(msrc) msrc.disconnect(); }catch(e){}
+  if(stream) stream.getTracks().forEach(function(t){t.stop();});
+  stream=null; msrc=null; analyser=null; heard=-1; $('lvlFill').style.width='0';
+  try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+  refreshUI();
+}
+function toggleMic(){ if(micOn) stopMic(); else startMic(); }
+function detect(now){
+  analyser.getFloatTimeDomainData(tbuf);
+  var s=0, i, n=tbuf.length; for(i=0;i<n;i++) s+=tbuf[i]*tbuf[i];
+  var rms=Math.sqrt(s/n);
+  lvlSm=Math.max(Math.min(1,rms*7),lvlSm*0.8);
+  $('lvlFill').style.width=Math.round(lvlSm*100)+'%';
+  if(now-lastSynthAt<650){ cnt=0; cand=-1; return; } /* ignore our own synth tone */
+  var midi=-1;
+  if(rms>=GATE){
+    var r=yin(tbuf,ac.sampleRate);
+    if(r&&r.clarity>=0.88&&r.f>=100&&r.f<=2300) midi=Math.round(69+12*Math.log(r.f/440)/Math.LN2);
+  }
+  if(midi>0&&midi===cand) cnt++; else { cand=midi; cnt=midi>0?1:0; }
+  if(cnt===0) micFresh=true;
+  if(cnt>=3){
+    heard=midi; heardAt=now;
+    if(midi%12!==latchPc) micFresh=true;
+    if(midi%12===latchPc&&!micFresh) return;
+    if(mode==='free'){
+      var km=-1, k;
+      if(anyOct){ for(k=BASE;k<=BASE+12*octaves;k++) if(k%12===midi%12){km=k;break;} }
+      else if(keyEl[midi]) km=midi;
+      if(km>=0){ flash(km,false); tryHit(km,'mic'); }
+    } else tryHit(midi,'mic');
+  }
+}
+var hearTxt='';
+function updateHear(now){
+  var t,yes=false;
+  if(now-heardAt<700&&heard>0){ t='Hearing: '+nameOf(heard)+' \u266A'; yes=true; } else t='Hearing: \u2026 (play a note)';
+  if(t!==hearTxt){ hearTxt=t; var h=$('hear'); h.textContent=t; h.className=yes?'yes':''; }
+}
+
+/* ---------- drawing ---------- */
+function rr(x,y,w,h,r){
+  ctx.beginPath(); ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r); ctx.lineTo(x+w,y+h-r);
+  ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h); ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r); ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath();
+}
+function draw(now,dt){
+  ctx.clearRect(0,0,W,H);
+  var wPx=W/nW, i, m, x;
+  ctx.strokeStyle='rgba(255,255,255,0.07)'; ctx.lineWidth=1;
+  for(i=1;i<nW;i++){ ctx.beginPath(); ctx.moveTo(i*wPx,0); ctx.lineTo(i*wPx,H); ctx.stroke(); }
+  var g=ctx.createLinearGradient(0,HY-30,0,HY+3); g.addColorStop(0,'rgba(255,210,63,0)'); g.addColorStop(1,'rgba(255,210,63,0.35)');
+  ctx.fillStyle=g; ctx.fillRect(0,HY-30,W,33);
+  ctx.fillStyle='#ffd23f'; ctx.fillRect(0,HY-1,W,3);
+  var pulse=0.5+0.5*Math.sin(now/130);
+  for(i=cur;i<notes.length;i++){
+    var bottom=HY-(i*GAP-scroll); if(bottom<0) break; if(bottom-BARH>H) continue;
+    m=notes[i]; x=xPct[m]*W/100;
+    var bw=(isBlack(m)?0.5:0.76)*wPx, isT=(i===cur&&waiting), top=bottom-BARH;
+    ctx.save();
+    ctx.shadowColor=col(m,60); ctx.shadowBlur=isT?18+14*pulse:8;
+    ctx.fillStyle=col(m,isT?62:56); rr(x-bw/2,top,bw,BARH,Math.min(14,bw/2)); ctx.fill();
+    ctx.shadowBlur=0; ctx.lineWidth=isT?3:1.5; ctx.strokeStyle=isT?'#fff':'rgba(255,255,255,0.6)'; ctx.stroke();
+    ctx.fillStyle='#fff'; ctx.font='900 '+Math.max(12,Math.min(22,bw*0.55))+'px -apple-system,Helvetica,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(NAMES[m%12],x,top+BARH/2);
+    ctx.restore();
+  }
+  for(i=particles.length-1;i>=0;i--){
+    var p=particles[i]; p.life-=dt; if(p.life<=0){particles.splice(i,1);continue;}
+    p.vy+=520*dt; p.x+=p.vx*dt; p.y+=p.vy*dt;
+    ctx.globalAlpha=Math.max(0,Math.min(1,p.life/0.6)); ctx.fillStyle=p.c;
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.s,0,6.2832); ctx.fill();
+  }
+  ctx.globalAlpha=1;
+}
+function resize(){
+  var r=$('wrap').getBoundingClientRect(), dpr=Math.min(window.devicePixelRatio||1,3);
+  W=Math.max(50,r.width); H=Math.max(50,r.height); HY=H-3;
+  cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+window.addEventListener('resize',resize); window.addEventListener('orientationchange',function(){setTimeout(resize,200);});
+if(window.ResizeObserver) new ResizeObserver(resize).observe($('wrap'));
+
+/* ---------- main loop ---------- */
+var lastT=0, lastHearT=0;
+function loop(ts){
+  var dt=Math.min(0.05,(ts-lastT)/1000||0.016); lastT=ts;
+  if(!menuOpen&&!finished&&notes.length){
+    var tgt=cur*GAP; if(scroll<tgt) scroll=Math.min(tgt,scroll+SPEED*dt);
+    waiting=scroll>=tgt-0.5;
+  } else waiting=false;
+  /* target highlight + prompt */
+  var tk=-1, tw=false;
+  if(!menuOpen&&!finished&&notes.length&&cur<notes.length){ tk=notes[cur]; tw=waiting; }
+  if(tk!==tgtKey||tw!==tgtWait){
+    if(keyEl[tgtKey]) keyEl[tgtKey].classList.remove('target','wait');
+    tgtKey=tk; tgtWait=tw;
+    if(tk>=0&&keyEl[tk]){ keyEl[tk].classList.add('target'); if(tw) keyEl[tk].classList.add('wait'); }
+  }
+  if(menuOpen||finished) {}
+  else if(mode==='free') setPrompt('Free play \u2013 press any key!',false,-1);
+  else if(tk>=0){
+    var nm=NAMES[tk%12];
+    if(tw) setPrompt('PLAY '+nm+(micOn&&anyOct?' (any '+nm+')':'')+' \uD83C\uDFB9',true,tk); else setPrompt('Next: '+nm,false,tk);
+  }
+  if(micOn&&analyser&&ts-lastDet>=25){ lastDet=ts; detect(ts); }
+  if(micOn&&ts-lastHearT>100){ lastHearT=ts; updateHear(ts); }
+  draw(ts,dt);
+  requestAnimationFrame(loop);
+}
+
+/* ---------- UI wiring ---------- */
+function refreshUI(){
+  $('bMic').classList.toggle('on',micOn); $('mMic').classList.toggle('sel',micOn);
+  $('bMic').innerHTML=micOn?'&#127908; Listening&hellip; (tap to stop)':'&#127908; Listen to Piano';
+  $('mMic').innerHTML=micOn?'&#127908; Listening (tap to stop)':'&#127908; Listen to Piano';
+  $('status').hidden=!micOn;
+  $('bAny').innerHTML=anyOct?'Any Octave &#10003;':'Exact Octave'; $('mAny').classList.toggle('sel',anyOct);
+  $('mAny').textContent=anyOct?'Any Octave: ON':'Any Octave: OFF (exact)';
+  var snd=soundOn?'&#128266; Sound On':'&#128263; Muted'; $('bSnd').innerHTML=snd; $('mSnd').innerHTML=snd; $('mSnd').classList.toggle('sel',soundOn);
+  Array.prototype.forEach.call($('optOct').children,function(b){b.classList.toggle('sel',+b.dataset.o===octaves);});
+  Array.prototype.forEach.call($('optMode').children,function(b){b.classList.toggle('sel',b.dataset.mode===mode);});
+  setTimeout(resize,0);
+}
+function openMenu(){menuOpen=true;$('menu').hidden=false;}
+function closeMenu(){menuOpen=false;$('menu').hidden=true;ensureAudio();resize();}
+function newGame(){build();resize();restart();refreshUI();}
+$('bMic').addEventListener('click',toggleMic); $('mMic').addEventListener('click',toggleMic);
+function togAny(){anyOct=!anyOct;refreshUI();} $('bAny').addEventListener('click',togAny); $('mAny').addEventListener('click',togAny);
+function togSnd(){soundOn=!soundOn;refreshUI();if(soundOn) ensureAudio();} $('bSnd').addEventListener('click',togSnd); $('mSnd').addEventListener('click',togSnd);
+$('bRes').addEventListener('click',function(){restart();});
+$('bAgain').addEventListener('click',function(){restart();});
+$('bMenu').addEventListener('click',openMenu);
+$('bGo').addEventListener('click',function(){closeMenu();restart();});
+$('optOct').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;octaves=+b.dataset.o;newGame();});
+$('optMode').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;mode=b.dataset.mode;restart();refreshUI();});
+
+build(); resize(); restart(); refreshUI();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
