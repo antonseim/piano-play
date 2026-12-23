@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Piano Play</title>
+<title>Canyon's Piano Run</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Piano Play">
+<meta name="apple-mobile-web-app-title" content="Canyon's Piano Run">
 <meta name="theme-color" content="#1b1446">
 <meta name="format-detection" content="telephone=no">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%B9%3C/text%3E%3C/svg%3E">
@@ -62,7 +62,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1446;color:#fff;fon
 .key.wait .tap{display:block;animation:bump .7s infinite}
 #menu{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(10,5,40,.82);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #menu .card{width:min(92vw,520px);max-height:94%;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:#2b2070;border-radius:22px;padding:16px 18px 18px;text-align:center;box-shadow:0 10px 40px #000a}
-#menu h1{margin:0 0 2px;font-size:30px}
+#menu h1{margin:0 0 2px;font-size:clamp(20px,6.2vw,30px);white-space:nowrap}
 #menu h2{margin:12px 0 6px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#bfb6ff}
 #menu .sub{margin:0;color:#d9d4ff;font-size:15px}
 .opts{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
@@ -88,7 +88,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1446;color:#fff;fon
 .opts button.c-kirby{background:linear-gradient(#ff9ccd,#f0609f)}
 .btn.zelda{background:linear-gradient(#34c06a,#1b8a45);box-shadow:0 0 0 2px #ffd23f inset}
 @media (max-width:430px){.rt{display:none}}
-.btn.mario{background:linear-gradient(#ff5a4d,#d62f2f);box-shadow:0 0 0 2px #ffd23f inset}
+.btn.rand{background:linear-gradient(#c084fc,#7e22ce);box-shadow:0 0 0 2px #ffd23f inset}
+.pill.sess{font-size:14px;padding:7px 10px}
+.pill.sess b{color:#7dffb0}
+.pill.pop{animation:pop .35s}
+@keyframes pop{40%{transform:scale(1.18)}}
+#songTag{padding:0 12px 3px;font-weight:800;font-size:15px;color:#ffe27a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:20px}
+#songTag.pop{animation:pop .45s}
+#legend{position:absolute;right:4px;top:4px;z-index:3;width:50px;height:68px;pointer-events:none;border-radius:10px;background:rgba(255,255,255,.93);box-shadow:0 2px 8px #0008}
+#legend svg{display:block;width:100%;height:100%}
 #toast{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 56px);z-index:30;background:#fff;color:#222;border-radius:16px;padding:12px 14px;font-size:15px;font-weight:600;line-height:1.35;box-shadow:0 6px 24px #0008}
 </style>
 </head>
@@ -96,13 +104,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1446;color:#fff;fon
 <div id="app">
   <div id="top">
     <div class="pill">&#9733; <b id="starN">0</b></div>
-    <button class="btn mario" id="bMario">&#127812; Mario</button>
-    <button class="btn zelda" id="bZelda">&#128481;&#65039; Zelda</button>
+    <div class="pill sess" id="sessPill" title="Your score this time you play">&#127942; Session <b id="sessN">0</b></div>
+    <button class="btn rand" id="bRand">&#127922; Random</button>
     <button class="btn" id="bMenu">&#9881;</button>
     <button class="btn grow" id="bMic">&#127908; Listen to Piano</button>
     <button class="btn" id="bSnd">&#128266; Sound On</button>
     <button class="btn" id="bRes">&#8635;<span class="rt"> Restart</span></button>
   </div>
+  <div id="songTag"></div>
   <div id="status" hidden>
     <div id="lvl"><i id="lvlFill"></i></div>
     <span id="hear">Hearing: &hellip;</span>
@@ -111,6 +120,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1446;color:#fff;fon
   <div id="wrap">
     <canvas id="cv"></canvas>
     <div id="prompt"></div>
+    <div id="legend" hidden><svg id="legSvg" viewBox="0 0 64 84" aria-label="Note on treble clef"></svg></div>
     <button id="prev" hidden>&#128266; Hear it first</button>
     <div id="done" hidden>
       <h2 id="doneTitle">&#127881; Great job! &#127881;</h2>
@@ -121,7 +131,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1446;color:#fff;fon
   <div id="kb"></div>
   <div id="menu">
     <div class="card">
-      <h1>&#127929; Piano Play</h1>
+      <h1>&#127929; Canyon&#39;s Piano Run</h1>
       <p class="sub">Play the right key and the music moves on!</p>
       <h2>Keys</h2>
       <div class="opts" id="optOct"><button data-o="1">1 Octave</button><button data-o="2">2 Octaves</button></div>
@@ -544,6 +554,44 @@ function seq(){
   return [];
 }
 var starN=$('starN');
+/* ---------- session score (never resets on restart / song change) ---------- */
+var session=0, lastFree=-1;
+var CHEERS=['\uD83C\uDF1F Wow! 25 notes this session!','\uD83C\uDF89 Amazing! 50 notes!','\uD83D\uDE80 Superstar! 75 notes!','\uD83C\uDFC6 Champion! 100 notes!'];
+function bumpSession(){
+  session++; $('sessN').textContent=session;
+  var p=$('sessPill'); p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop');
+  if(session%25===0) toast(session<=100?CHEERS[session/25-1]:'\uD83C\uDF08 Incredible! '+session+' notes this session!',2200);
+}
+/* ---------- song labels: "game \u00B7 song" ---------- */
+var LABELS={mario:'Mario \u00B7 Overworld Theme',smw:'Super Mario World \u00B7 Overworld',zelda:'Zelda \u00B7 Main Theme',zelda2:'Zelda \u00B7 Main Theme (Easy)',time:'Zelda \u00B7 Song of Time',
+ storms:'Zelda \u00B7 Song of Storms',lullaby:'Zelda \u00B7 Zelda\u2019s Lullaby',gerudo:'Zelda \u00B7 Gerudo Valley',ballad:'Zelda \u00B7 Ballad of the Goddess',kirby:'Kirby \u00B7 Green Greens',
+ up:'Scales \u00B7 C Scale Up',updown:'Scales \u00B7 C Scale Up & Down',five:'Scales \u00B7 5-Finger Walk',black:'Scales \u00B7 Black-Key Scale',free:'Free Play \u00B7 Press any key'};
+var RANDOM_SONGS=['mario','smw','zelda','zelda2','time','storms','lullaby','gerudo','ballad','kirby'];
+/* ---------- treble-clef legend (clef + sharp glyphs: Noto Music, SIL OFL) ---------- */
+var CLEF_D='M314 801Q300 854 291.0 906.0Q282 958 282 1012Q282 1059 288.5 1100.5Q295 1142 307 1177Q320 1217 341.0 1252.5Q362 1288 385.5 1311.0Q409 1334 427 1334Q451 1334 493 1249Q514 1206 524.0 1156.0Q534 1106 534 1049Q534 978 515.0 907.5Q496 837 459.5 775.0Q423 713 372 666L407 498Q422 500 432.0 501.0Q442 502 447 502Q508 502 556.0 467.5Q604 433 632.5 377.0Q661 321 661 254Q661 177 621.5 115.5Q582 54 503 25Q508 8 532 -117Q538 -147 541.0 -164.5Q544 -182 545.0 -195.0Q546 -208 546 -225Q546 -275 521.5 -314.5Q497 -354 455.5 -376.0Q414 -398 363 -398Q311 -398 271.0 -378.5Q231 -359 208.0 -324.5Q185 -290 185 -245Q185 -197 211.5 -165.0Q238 -133 287 -133Q329 -133 355.5 -163.5Q382 -194 382 -236Q382 -272 357.0 -299.0Q332 -326 292 -326H282Q308 -365 364 -365Q433 -365 472.0 -320.0Q511 -275 511 -205Q511 -188 507.0 -159.5Q503 -131 493.0 -91.0Q483 -51 477.5 -25.0Q472 1 470 12Q436 2 390 2Q304 2 222 52Q142 102 96.0 184.0Q50 266 50 361Q50 451 91.0 530.0Q132 609 192.5 675.0Q253 741 314 801ZM341 826Q364 838 390.0 870.5Q416 903 440.0 945.0Q464 987 479.0 1029.5Q494 1072 494 1106Q494 1142 483.0 1163.0Q472 1184 445 1184Q421 1184 398.5 1162.0Q376 1140 358.5 1103.5Q341 1067 331.0 1022.0Q321 977 321 930Q321 898 327.5 872.0Q334 846 341 826ZM495 55Q593 97 593 227Q593 270 571.0 305.5Q549 341 512.0 362.0Q475 383 429 383ZM398 379Q371 373 347.0 353.5Q323 334 308.5 306.5Q294 279 294 248Q294 223 307.0 196.5Q320 170 339 154Q352 142 365 136Q380 129 380 123Q380 120 370 117Q332 126 301.5 151.0Q271 176 253.5 211.5Q236 247 236 287Q236 330 253.5 370.0Q271 410 302.5 442.0Q334 474 374 490L345 641Q229 547 174.5 456.5Q120 366 120 277Q120 212 154.0 156.0Q188 100 247.0 65.5Q306 31 380 31Q400 31 420.5 35.0Q441 39 464 45Z', SHARP_D='M97 46V189L50 177V277L97 290V486H128V298L195 314V509H226V322L275 333V234L226 220V77L275 89V-14L226 -26V-214H195V-34L128 -52V-247H97V-59L50 -71V32ZM195 70V214L128 197V54Z';
+var LET=[[0,0],[0,1],[1,0],[1,1],[2,0],[3,0],[3,1],[4,0],[4,1],[5,0],[5,1],[6,0]]; /* pitch class -> [letter index C..B, sharp?] */
+function legendSVG(m){
+  var pc=((m%12)+12)%12, L=LET[pc], oct=Math.floor(m/12)-1, p=(oct*7+L[0])-30; /* p=0: E4, bottom line; +1 per line/space */
+  var S=7, Y0=62, k=S/250, i, o='';
+  function Y(q){return Y0-q*S/2;}
+  for(i=0;i<5;i++) o+='<line x1="2" x2="62" y1="'+Y(i*2)+'" y2="'+Y(i*2)+'" stroke="#222" stroke-width="1"/>';
+  o+='<path transform="translate(2,'+Y(2)+') scale('+k+','+(-k)+')" d="'+CLEF_D+'" fill="#222"/>';
+  var nx=44, ny=Y(p), q;
+  for(q=-2;q>=p;q-=2) o+='<line x1="'+(nx-8)+'" x2="'+(nx+8)+'" y1="'+Y(q)+'" y2="'+Y(q)+'" stroke="#222" stroke-width="1.2"/>';
+  for(q=10;q<=p;q+=2) o+='<line x1="'+(nx-8)+'" x2="'+(nx+8)+'" y1="'+Y(q)+'" y2="'+Y(q)+'" stroke="#222" stroke-width="1.2"/>';
+  if(L[1]) o+='<path transform="translate('+(nx-19-50*k)+','+(ny+131*k)+') scale('+k+','+(-k)+')" d="'+SHARP_D+'" fill="#222"/>';
+  if(p<6) o+='<line x1="'+(nx+5.2)+'" x2="'+(nx+5.2)+'" y1="'+ny+'" y2="'+(ny-24)+'" stroke="#222" stroke-width="1.4"/>';
+  else o+='<line x1="'+(nx-5.2)+'" x2="'+(nx-5.2)+'" y1="'+ny+'" y2="'+(ny+24)+'" stroke="#222" stroke-width="1.4"/>';
+  o+='<ellipse cx="'+nx+'" cy="'+ny+'" rx="5.6" ry="3.9" transform="rotate(-20 '+nx+' '+ny+')" fill="'+col(m,52)+'" stroke="#222" stroke-width="1.2"/>';
+  o+='<text x="32" y="81" text-anchor="middle" font-size="10" font-weight="800" fill="#333" font-family="-apple-system,Helvetica,sans-serif">'+nameOf(m).replace('#','\u266F')+'</text>';
+  return o;
+}
+var legKey=-2;
+function setLegend(m){
+  if(m===legKey) return; legKey=m;
+  var lg=$('legend'); if(m<0){ lg.hidden=true; return; }
+  $('legSvg').innerHTML=legendSVG(m); lg.hidden=false;
+}
 /* ---------- "Hear it first": the computer plays the song once at its real timing ---------- */
 var pv=null, PLEAD=0.9, PHOLD=1.3;
 /* seconds per delta unit (the songs' own units: mario=eighths, zelda=sixteenths, zelda2/time=seconds, extra songs=eighths-ish) */
@@ -587,7 +635,7 @@ function previewStep(){
 }
 function setStars(n){stars=n;starN.textContent=n;}
 function restart(){
-  pv=null; notes=seq(); buildOffs(); cur=0; scroll=-Math.max(H*0.55,140); finished=false; waiting=false; particles=[];
+  pv=null; lastFree=-1; notes=seq(); buildOffs(); cur=0; scroll=-Math.max(H*0.55,140); finished=false; waiting=false; particles=[];
   clearTimeout(doneTimer); $('done').hidden=true; setStars(0);
   latchPc=-1; latchM=-1; micFresh=true; tgtKey=-1; tgtWait=false;
   setPrompt('');
@@ -610,21 +658,21 @@ function sparkle(m){
 function tryHit(m,src){
   if(menuOpen||finished||pv) return false;
   if(mode==='free'){
-    setStars(stars+1); sparkle(m); latchPc=m%12; micFresh=false; return true;
+    setStars(stars+1); bumpSession(); lastFree=m; sparkle(m); latchPc=m%12; micFresh=false; return true;
   }
   if(cur>=notes.length) return false;
   var t=notes[cur], ok=(src==='mic'&&anyOct)?(m%12===t%12):(m===t);
   if(!ok){ if(src==='tap') flash(m,true); return false; }
   if(!visible(cur)) return false;
   sparkle(t); if(src==='mic') flash(t,false);
-  setStars(stars+1); latchPc=m%12; latchM=m; micFresh=false; cur++;
+  setStars(stars+1); bumpSession(); latchPc=m%12; latchM=m; micFresh=false; cur++;
   if(cur>=notes.length){ finished=true; doneTimer=setTimeout(showDone,600); }
   return true;
 }
 function showDone(){
   var oldT=(mode==='mario')?'&#127812; Wahoo! You played the Mario song! &#127812;':(mode==='zelda2')?'&#127984; Hero of Hyrule! You played the Zelda tutorial song! &#11088;':(mode==='time')?'&#9203; Time travel complete! You played the Song of Time! &#127775;':(mode==='zelda')?'&#128481;&#65039; You found the secret! You played the Zelda song! &#128737;&#65039;':'&#127881; Great job! &#127881;';
   $('doneTitle').innerHTML=BANNERS[mode]||oldT;
-  $('doneTxt').textContent='You played all '+notes.length+' notes!  \u2605 '+stars;
+  $('doneTxt').textContent='You played all '+notes.length+' notes!  \u2605 '+stars+'   \uD83C\uDFC6 Session: '+session;
   $('done').hidden=false; setPrompt('');
   for(var i=0;i<4;i++) setTimeout(function(){sparkle(BASE+Math.floor(Math.random()*12*octaves));},i*180);
 }
@@ -809,6 +857,12 @@ function loop(ts){
     var nm=NAMES[tk%12];
     if(tw) setPrompt('PLAY '+nm+(micOn&&anyOct?' (any '+nm+')':'')+' \uD83C\uDFB9',true,tk); else setPrompt('Next: '+nm,false,tk);
   }
+  var ln=-1;
+  if(menuOpen||finished) ln=-1;
+  else if(pv) ln=notes.length?notes[Math.max(0,pv.i-1)]:-1;
+  else if(mode==='free') ln=lastFree;
+  else if(cur<notes.length) ln=notes[cur];
+  setLegend(ln);
   if(pv){ cand=-1; cnt=0; }
   else if(micOn&&analyser&&ts-lastDet>=25){ lastDet=ts; detect(ts); }
   var sp=(!menuOpen&&mode!=='free'&&notes.length&&!finished&&(pv||cur===0))?(pv?2:1):0;
@@ -829,6 +883,7 @@ function refreshUI(){
   var snd=soundOn?'&#128266; Sound On':'&#128263; Muted'; $('bSnd').innerHTML=snd; $('mSnd').innerHTML=snd; $('mSnd').classList.toggle('sel',soundOn);
   Array.prototype.forEach.call($('optOct').children,function(b){b.classList.toggle('sel',+b.dataset.o===octaves);});
   Array.prototype.forEach.call($('optMode').children,function(b){b.classList.toggle('sel',b.dataset.mode===mode);});
+  var tg=$('songTag'), lb=LABELS[mode]||''; if(tg.textContent!==lb){ tg.textContent=lb?'\uD83C\uDFB5 '+lb:''; tg.classList.remove('pop'); void tg.offsetWidth; tg.classList.add('pop'); }
   setTimeout(resize,0);
 }
 function openMenu(){stopPreview();menuOpen=true;$('menu').hidden=false;}
@@ -855,8 +910,10 @@ $('optOct').addEventListener('click',function(e){
   savedOct=0; octaves=+b.dataset.o; newGame();
 });
 $('optMode').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;setMode(b.dataset.mode);});
-$('bMario').addEventListener('click',function(){ closeMenu(); setMode('mario'); });
-$('bZelda').addEventListener('click',function(){ closeMenu(); setMode('zelda'); });
+$('bRand').addEventListener('click',function(){
+  var pool=RANDOM_SONGS.filter(function(x){return x!==mode;}), pick=pool[Math.floor(Math.random()*pool.length)];
+  if(menuOpen) closeMenu(); ensureAudio(); setMode(pick);
+});
 
 build(); resize(); restart(); refreshUI();
 requestAnimationFrame(loop);
