@@ -35,9 +35,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1446;color:#fff;fon
 #prompt span{display:inline-block;border-radius:999px;padding:4px 18px;background:rgba(0,0,0,.35)}
 #prompt.wait span{background:var(--pc,#e8343f);animation:bump .7s infinite}
 @keyframes bump{50%{transform:scale(1.1)}}
-#prev{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);z-index:4;appearance:none;-webkit-appearance:none;border:0;border-radius:999px;padding:14px 26px;font:900 clamp(20px,5.6vw,26px)/1 inherit;font-family:inherit;color:#fff;background:linear-gradient(#38bdf8,#0369a1);box-shadow:0 4px 0 #075985,0 0 0 3px #fff8,0 6px 22px #000a;touch-action:manipulation;white-space:nowrap;animation:bump 1.4s infinite}
-#prev:active{transform:translateX(-50%) scale(.95)}
+#prev{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);z-index:4;appearance:none;-webkit-appearance:none;border:0;border-radius:999px;padding:14px 26px;font:900 clamp(20px,5.6vw,26px)/1 inherit;font-family:inherit;color:#fff;background:linear-gradient(#38bdf8,#0369a1);box-shadow:0 4px 0 #075985,0 0 0 3px #fff8,0 6px 22px #000a;touch-action:manipulation;white-space:nowrap;animation:hearPulse 1.8s ease-in-out infinite}
+#prev:active{transform:translateX(-50%) scale(.95);animation:none}
 #prev.stop{background:linear-gradient(#f87171,#b91c1c);box-shadow:0 4px 0 #7f1d1d,0 0 0 3px #fff8,0 6px 22px #000a;font-size:clamp(16px,4.6vw,20px);padding:10px 20px;animation:none;opacity:.92}
+@keyframes hearPulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.06)}}
 #done{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(20,10,60,.78);text-align:center;z-index:5}
 #done h2{margin:0;font-size:clamp(30px,8vw,52px)}
 #done p{margin:0;font-size:22px}
@@ -86,6 +87,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1446;color:#fff;fon
 .opts button.c-gerudo{background:linear-gradient(#c98a45,#8f5a1f)}
 .opts button.c-ballad{background:linear-gradient(#e6c24a,#b8901a);color:#2a1d00}
 .opts button.c-kirby{background:linear-gradient(#ff9ccd,#f0609f)}
+.opts button.c-rudolph{background:linear-gradient(#e85d4c,#b91c1c)}
+.opts button.c-joy{background:linear-gradient(#f0c14a,#c49212);color:#2a1d00}
+.opts button.c-silent{background:linear-gradient(#7aa2ff,#3d5fc4)}
+.opts button.c-manger{background:linear-gradient(#8fd4a8,#2f8f58)}
 .btn.zelda{background:linear-gradient(#34c06a,#1b8a45);box-shadow:0 0 0 2px #ffd23f inset}
 @media (max-width:430px){.rt{display:none}}
 .btn.rand{background:linear-gradient(#c084fc,#7e22ce);box-shadow:0 0 0 2px #ffd23f inset}
@@ -96,6 +101,27 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1446;color:#fff;fon
 #songTag{padding:0 12px 3px;font-weight:800;font-size:15px;color:#ffe27a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:20px}
 #songTag.pop{animation:pop .45s}
 #legend{position:absolute;right:5px;top:4px;z-index:3;width:200px;height:112px;pointer-events:none;border-radius:14px;background:rgba(255,255,255,.95);box-shadow:0 3px 12px #000a}
+@media (orientation:landscape) and (max-height:520px){
+  #top{gap:8px 10px;padding:8px 14px 6px}
+  .pill{padding:6px 11px;font-size:15px}
+  .btn{padding:7px 11px;font-size:13px}
+  #bMic{min-width:0}
+  #songTag{padding:6px 16px 3px;min-height:22px;font-size:14px}
+  #status{padding:4px 16px 8px;gap:12px}
+  #kb{height:clamp(120px,31vh,156px)}
+  #legend{right:16px;top:12px}
+  #prev{bottom:28px;padding:10px 18px;font-size:clamp(16px,3.2vw,20px)}
+  #prompt{font-size:clamp(16px,3.4vw,22px);z-index:4}
+  #prompt span{padding:3px 12px}
+}
+@media (orientation:landscape) and (max-height:520px) and (max-width:740px){
+  #top{gap:6px;padding:6px 8px 5px}
+  .pill{padding:5px 8px;font-size:13px}
+  .btn{padding:6px 8px;font-size:12px}
+  #songTag{padding:4px 12px 2px}
+  #status{padding:3px 12px 6px;gap:8px}
+  #prev{bottom:18px;padding:8px 14px}
+}
 #legend svg{display:block;width:100%;height:100%}
 #toast{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 56px);z-index:30;background:#fff;color:#222;border-radius:16px;padding:12px 14px;font-size:15px;font-weight:600;line-height:1.35;box-shadow:0 6px 24px #0008}
 </style>
@@ -147,6 +173,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1446;color:#fff;fon
         <button data-mode="lullaby" class="half c-lullaby">&#127769; Zelda's Lullaby</button>
         <button data-mode="gerudo" class="half c-gerudo">&#127964;&#65039; Gerudo Valley</button>
         <button data-mode="ballad" class="half c-ballad">&#10024; Ballad of the Goddess</button>
+        <div class="grp">Christmas songs</div>
+        <button data-mode="rudolph" class="half c-rudolph">&#129420; Rudolph the Red-Nosed Reindeer</button>
+        <button data-mode="joy" class="half c-joy">&#127881; Joy to the World</button>
+        <button data-mode="silent" class="half c-silent">&#127769; Silent Night</button>
+        <button data-mode="manger" class="half c-manger">&#128118; Away in a Manger</button>
         <div class="grp">Kirby &amp; scales</div>
         <button data-mode="kirby" class="half c-kirby">&#127800; Kirby: Green Greens</button>
         <button data-mode="up">C Scale Up</button>
@@ -510,7 +541,31 @@ var SONGX={
  [74,1],
  [76,1],
  [74,1],
- [72,2]]
+ [72,2]],
+ /* Christmas songs: [midi, sixteenths since previous onset], C major, white keys.
+    rudolph  Johnny Marks, 1949, 4/4, D4-E5. Lead sheet (Resound) cross-checked with the published melody.
+    joy      Antioch / Lowell Mason, 2/4, C4-C5. Open Hymnal (Lutheran Worship), transposed from D.
+    silent   Franz Gruber, 1818, 6/8 lilting rhythm, C4-F5. Open Hymnal + Mutopia/Cyber Hymnal, transposed from Bb.
+    manger   Mueller / James R. Murray, 1887, 3/4, G4-G5. Open Hymnal, transposed from F. */
+ rudolph:[[67,0],[69,4],[67,2],[64,4],[72,2],[69,4],[67,4],[67,12],[69,2],[67,2],[69,2],[67,2],[71,4],[67,4],
+ [67,16],[69,4],[67,2],[64,4],[72,2],[69,4],[67,4],[67,12],[69,2],[67,2],[69,2],[67,2],[69,4],[67,4],[67,16],
+ [69,4],[67,2],[64,4],[72,2],[69,4],[67,4],[67,12],[69,2],[67,2],[69,2],[67,2],[71,4],[67,4],[67,16],[69,4],
+ [67,2],[64,4],[72,2],[69,4],[67,4],[67,12],[69,2],[67,2],[69,2],[67,2],[71,4],[67,4],[67,16],[69,4],[67,2],
+ [64,4],[72,2],[69,4],[67,4],[67,12],[69,2],[67,2],[69,2],[67,2],[69,4],[67,4],[72,16],[72,4],[76,4],[72,4],
+ [69,4],[65,4],[69,4],[69,8],[71,4],[69,4],[67,4],[67,4],[62,16],[67,4],[71,4],[74,4],[76,4],[76,4],[76,4],
+ [76,8],[76,4],[74,4],[72,4],[71,4],[69,4],[67,4],[67,8],[69,4],[67,2],[64,4],[72,2],[69,4],[67,4],[67,12],
+ [69,2],[67,2],[69,2],[67,2],[69,4],[67,4]],
+ joy:[[72,0],[71,4],[69,3],[67,1],[65,6],[64,2],[62,4],[60,4],[67,6],[69,2],[69,6],[71,2],[71,6],[72,2],
+ [72,6],[72,2],[71,2],[69,2],[67,2],[67,2],[65,3],[64,1],[72,2],[72,2],[71,2],[69,2],[67,2],[67,2],[65,3],
+ [64,1],[64,2],[64,2],[64,2],[64,2],[64,2],[65,1],[67,1],[65,6],[64,1],[62,1],[62,2],[62,2],[62,2],[64,1],
+ [65,1],[64,6],[62,1],[60,1],[72,2],[69,4],[67,2],[65,3],[64,1],[65,2],[64,2],[62,4],[60,4]],
+ silent:[[67,0],[69,3],[67,1],[64,2],[67,6],[69,3],[67,1],[64,2],[74,6],[74,4],[71,2],[72,6],[72,4],[67,2],
+ [69,6],[69,4],[72,2],[71,3],[69,1],[67,2],[69,3],[67,1],[64,2],[69,6],[69,4],[72,2],[71,3],[69,1],[67,2],
+ [69,3],[67,1],[64,2],[74,6],[74,4],[77,2],[74,3],[71,1],[72,2],[76,6],[72,6],[67,2],[64,2],[67,2],[65,3],
+ [62,1],[60,2]],
+ manger:[[79,0],[79,4],[77,6],[76,2],[76,4],[74,6],[72,2],[72,4],[71,4],[69,4],[67,4],[67,8],[67,4],[69,6],
+ [67,2],[67,4],[74,4],[71,4],[69,4],[67,4],[72,4],[76,4],[79,8],[79,4],[77,6],[76,2],[76,4],[74,6],[72,2],
+ [72,4],[71,4],[69,4],[67,4],[67,8],[77,4],[76,6],[74,2],[76,4],[74,4],[72,4],[74,4],[69,4],[71,4],[72,4]]
 };
 var BANNERS={
  storms:'&#9928;&#65039; The rain is falling! You played the Song of Storms! &#127783;&#65039;',
@@ -518,9 +573,13 @@ var BANNERS={
  gerudo:'&#127964;&#65039; Ride into the desert! You played Gerudo Valley! &#128014;',
  ballad:'&#10024; The goddess is smiling! You played the Ballad of the Goddess! &#127775;',
  smw:'&#129430; Yoshi says YAHOO! You played Super Mario World! &#11088;',
- kirby:'&#127800; Poyo! You played Green Greens! &#127775;'
+ kirby:'&#127800; Poyo! You played Green Greens! &#127775;',
+ rudolph:'&#129420; You played Rudolph the Red-Nosed Reindeer! &#127876;',
+ joy:'&#127881; You played Joy to the World! &#11088;',
+ silent:'&#127769; You played Silent Night! &#10024;',
+ manger:'&#128118; You played Away in a Manger! &#127775;'
 };
-function needs2(md){return md==='mario'||md==='zelda'||md==='zelda2'||md==='storms'||md==='lullaby'||md==='gerudo'||md==='ballad'||md==='kirby'||md==='smw';}
+function needs2(md){return md==='mario'||md==='zelda'||md==='zelda2'||md==='storms'||md==='lullaby'||md==='gerudo'||md==='ballad'||md==='kirby'||md==='smw'||md==='rudolph'||md==='joy'||md==='silent'||md==='manger';}
 function isSong(){return needs2(mode);}
 var offs=[];
 function buildOffs(){
@@ -531,6 +590,7 @@ function buildOffs(){
       else if(mode==='zelda') o+=GAP*Math.min(2.8,Math.max(0.9,0.8+0.1*ZELDA[i][1]));
       else if(mode==='zelda2') o+=GAP*Math.min(2.8,Math.max(0.9,0.7+1.8*ZELDA2[i][1]));
       else if(mode==='time') o+=GAP*Math.min(2.8,Math.max(0.9,0.7+1.8*TIME[i][1]));
+      else if(mode==='rudolph'||mode==='joy'||mode==='silent'||mode==='manger') o+=GAP*Math.min(2.6,Math.max(0.85,0.72+0.085*SONGX[mode][i][1]));
       else if(SONGX[mode]) o+=GAP*Math.min(2.8,Math.max(0.9,0.75+0.33*SONGX[mode][i][1]));
       else o+=GAP;
     }
@@ -565,8 +625,9 @@ function bumpSession(){
 /* ---------- song labels: "game \u00B7 song" ---------- */
 var LABELS={mario:'Mario \u00B7 Overworld Theme',smw:'Super Mario World \u00B7 Overworld',zelda:'Zelda \u00B7 Main Theme',zelda2:'Zelda \u00B7 Main Theme (Easy)',time:'Zelda \u00B7 Song of Time',
  storms:'Zelda \u00B7 Song of Storms',lullaby:'Zelda \u00B7 Zelda\u2019s Lullaby',gerudo:'Zelda \u00B7 Gerudo Valley',ballad:'Zelda \u00B7 Ballad of the Goddess',kirby:'Kirby \u00B7 Green Greens',
+ rudolph:'Christmas \u00B7 Rudolph the Red-Nosed Reindeer',joy:'Christmas \u00B7 Joy to the World',silent:'Christmas \u00B7 Silent Night',manger:'Christmas \u00B7 Away in a Manger',
  up:'Scales \u00B7 C Scale Up',updown:'Scales \u00B7 C Scale Up & Down',five:'Scales \u00B7 5-Finger Walk',black:'Scales \u00B7 Black-Key Scale',free:'Free Play \u00B7 Press any key'};
-var RANDOM_SONGS=['mario','smw','zelda','zelda2','time','storms','lullaby','gerudo','ballad','kirby'];
+var RANDOM_SONGS=['mario','smw','zelda','zelda2','time','storms','lullaby','gerudo','ballad','kirby','rudolph','joy','silent','manger'];
 /* ---------- staff legend: real notation (clef/sharp/rest glyphs: Noto Music, SIL OFL; origin = bottom staff line) ---------- */
 var GL={G:{d:'M314 801Q300 854 291.0 906.0Q282 958 282 1012Q282 1059 288.5 1100.5Q295 1142 307 1177Q320 1217 341.0 1252.5Q362 1288 385.5 1311.0Q409 1334 427 1334Q451 1334 493 1249Q514 1206 524.0 1156.0Q534 1106 534 1049Q534 978 515.0 907.5Q496 837 459.5 775.0Q423 713 372 666L407 498Q422 500 432.0 501.0Q442 502 447 502Q508 502 556.0 467.5Q604 433 632.5 377.0Q661 321 661 254Q661 177 621.5 115.5Q582 54 503 25Q508 8 532 -117Q538 -147 541.0 -164.5Q544 -182 545.0 -195.0Q546 -208 546 -225Q546 -275 521.5 -314.5Q497 -354 455.5 -376.0Q414 -398 363 -398Q311 -398 271.0 -378.5Q231 -359 208.0 -324.5Q185 -290 185 -245Q185 -197 211.5 -165.0Q238 -133 287 -133Q329 -133 355.5 -163.5Q382 -194 382 -236Q382 -272 357.0 -299.0Q332 -326 292 -326H282Q308 -365 364 -365Q433 -365 472.0 -320.0Q511 -275 511 -205Q511 -188 507.0 -159.5Q503 -131 493.0 -91.0Q483 -51 477.5 -25.0Q472 1 470 12Q436 2 390 2Q304 2 222 52Q142 102 96.0 184.0Q50 266 50 361Q50 451 91.0 530.0Q132 609 192.5 675.0Q253 741 314 801ZM341 826Q364 838 390.0 870.5Q416 903 440.0 945.0Q464 987 479.0 1029.5Q494 1072 494 1106Q494 1142 483.0 1163.0Q472 1184 445 1184Q421 1184 398.5 1162.0Q376 1140 358.5 1103.5Q341 1067 331.0 1022.0Q321 977 321 930Q321 898 327.5 872.0Q334 846 341 826ZM495 55Q593 97 593 227Q593 270 571.0 305.5Q549 341 512.0 362.0Q475 383 429 383ZM398 379Q371 373 347.0 353.5Q323 334 308.5 306.5Q294 279 294 248Q294 223 307.0 196.5Q320 170 339 154Q352 142 365 136Q380 129 380 123Q380 120 370 117Q332 126 301.5 151.0Q271 176 253.5 211.5Q236 247 236 287Q236 330 253.5 370.0Q271 410 302.5 442.0Q334 474 374 490L345 641Q229 547 174.5 456.5Q120 366 120 277Q120 212 154.0 156.0Q188 100 247.0 65.5Q306 31 380 31Q400 31 420.5 35.0Q441 39 464 45Z',b:[50,-398,661,1334]},F:{d:'M50 123Q216 231 288 301Q336 348 373.0 408.5Q410 469 431.5 536.0Q453 603 453 669Q453 728 435.0 773.5Q417 819 383.0 845.0Q349 871 302 871Q284 871 264.5 867.0Q245 863 224 855Q181 839 158.0 813.5Q135 788 135 765Q135 756 143.0 752.0Q151 748 158 748Q168 748 183 752Q190 754 196.5 755.0Q203 756 210 756Q248 756 272.0 733.5Q296 711 296 674Q296 638 266.0 612.0Q236 586 195 586Q146 586 111.0 617.0Q76 648 76 697Q76 756 109.0 802.0Q142 848 198.5 874.0Q255 900 324 900Q400 900 460.0 867.0Q520 834 555.5 776.5Q591 719 591 646Q591 551 538 464Q511 419 476.5 379.0Q442 339 389.0 297.5Q336 256 256.0 208.0Q176 160 57 101ZM687.0 809.0Q710 809 726.0 793.0Q742 777 742.0 754.0Q742 731 726.0 715.5Q710 700 687.0 700.0Q664 700 648.0 715.5Q632 731 632.0 754.0Q632 777 648.0 793.0Q664 809 687.0 809.0ZM687.0 589.0Q710 589 726.0 573.0Q742 557 742.0 534.0Q742 511 726.0 495.5Q710 480 687.0 480.0Q664 480 648.0 495.5Q632 511 632.0 534.0Q632 557 648.0 573.0Q664 589 687.0 589.0Z',b:[50,101,742,900]},S:{d:'M97 46V189L50 177V277L97 290V486H128V298L195 314V509H226V322L275 333V234L226 220V77L275 89V-14L226 -26V-214H195V-34L128 -52V-247H97V-59L50 -71V32ZM195 70V214L128 197V54Z',b:[50,-247,275,509]},
  R4:{d:'M147 878 307 683Q257 624 230.0 581.0Q203 538 203 494Q203 457 227.0 416.5Q251 376 303 314L287 292Q243 320 205 320Q177 320 163.0 301.5Q149 283 149 257Q149 225 162.5 196.5Q176 168 199 142L186 123Q117 173 84.0 214.0Q51 255 51 303Q51 346 78.0 366.0Q105 386 143 386Q173 386 221 363V365L67 570Q168 659 168 736Q168 797 104 878Z',b:[51,123,307,878]},R8:{d:'M155 269 251 609Q230 590 203.5 582.0Q177 574 151 574Q108 574 79.0 597.0Q50 620 50 663Q50 691 70.0 710.5Q90 730 121 730Q150 730 168.5 711.5Q187 693 187 662Q187 640 177 623Q177 617 189 617Q244 617 294 703H312L191 269Z',b:[50,269,312,730]},R16:{d:'M155 147 251 487Q230 468 203.5 460.0Q177 452 151 452Q108 452 79.0 475.0Q50 498 50 541Q50 569 69.5 588.5Q89 608 121 608Q150 608 168.5 589.5Q187 571 187 540Q187 518 177 501Q177 495 189 495Q230 495 267 541L319 731Q298 712 271.5 704.0Q245 696 219 696Q176 696 147.0 719.0Q118 742 118 785Q118 813 138.0 832.5Q158 852 189 852Q219 852 237.0 833.0Q255 814 255 784Q255 774 252.0 763.5Q249 753 245 745Q245 739 257 739Q312 739 362 825H380L191 147Z',b:[50,147,380,852]}};
@@ -575,8 +636,8 @@ var LET=[[0,0],[0,1],[1,0],[1,1],[2,0],[3,0],[3,1],[4,0],[4,1],[5,0],[5,1],[6,0]
 var STD=[16,12,8,6,4,3,2,1];
 function stdBelow(n){ for(var i=0;i<STD.length;i++) if(STD[i]<=n) return STD[i]; return 1; }
 var MARIO_RH=[[2,0],[2,2],[2,2],[2,0],[2,0],[4,4],[2,4],[6,0],[2,4],[6,0],[4,0],[4,0],[2,0],[4,0],[3,0],[3,0],[3,0],[4,0],[2,0],[2,2],[4,0],[2,0],[2,0],[6,0]];
-var RH_LAST={mario:6,zelda:12,zelda2:8,time:8,storms:16,lullaby:12,ballad:8,gerudo:8,smw:4,kirby:8};
-var RH_UNIT={zelda:1,smw:1,storms:2,lullaby:2,ballad:2,gerudo:2,kirby:2}; /* sixteenths per delta unit */
+var RH_LAST={mario:6,zelda:12,zelda2:8,time:8,storms:16,lullaby:12,ballad:8,gerudo:8,smw:4,kirby:8,rudolph:16,joy:8,silent:12,manger:8};
+var RH_UNIT={zelda:1,smw:1,storms:2,lullaby:2,ballad:2,gerudo:2,kirby:2,rudolph:1,joy:1,silent:1,manger:1}; /* sixteenths per delta unit */
 function rhythm(){
   var n=notes.length, out=[], i, arr, t, d, v, r;
   if(mode==='mario') return MARIO_RH.slice();
@@ -651,10 +712,27 @@ function legendSVG(m,v,r,restOnly){
 }
 var legKey='';
 function placeLegend(){
-  var lg=$('legend'), wr=$('wrap').getBoundingClientRect();
-  var lw=Math.max(80,Math.min(320,wr.width-10,wr.height*0.6*16/9)), lh=lw*9/16;
+  var lg=$('legend'), wr=$('wrap').getBoundingClientRect(), pr=$('prompt');
+  var land=window.matchMedia('(orientation:landscape) and (max-height:520px)').matches;
+  var lw=land?Math.max(120,Math.min(210,wr.width*0.26,wr.height*0.7*16/9)):Math.max(80,Math.min(320,wr.width-10,wr.height*0.6*16/9));
+  var lh=lw*9/16;
   lg.style.width=lw+'px'; lg.style.height=lh+'px';
-  $('prompt').style.top=(lg.hidden?8:Math.round(lh+10))+'px';
+  if(land){
+    /* Sit the PLAY banner in the top of the play area, left of the legend and above the falling note. */
+    pr.style.top='10px';
+    pr.style.left='12px';
+    pr.style.right=(lg.hidden?12:Math.round(lw+28))+'px';
+    pr.style.width='auto';
+    pr.style.textAlign='center';
+    pr.style.zIndex='4';
+  } else {
+    pr.style.top=(lg.hidden?8:Math.round(lh+10))+'px';
+    pr.style.left='0px';
+    pr.style.right='0px';
+    pr.style.width='auto';
+    pr.style.textAlign='center';
+    pr.style.zIndex='';
+  }
 }
 function setLegend(m,v,r,ro){
   var key=m<0?'x':m+'|'+v+'|'+r+'|'+(ro?1:0);
@@ -665,7 +743,7 @@ function setLegend(m,v,r,ro){
 /* ---------- "Hear it first": the computer plays the song once at its real timing ---------- */
 var pv=null, PLEAD=0.9, PHOLD=1.3;
 /* seconds per delta unit (the songs' own units: mario=eighths, zelda=sixteenths, zelda2/time=seconds, extra songs=eighths-ish) */
-var PUNIT={mario:0.16,zelda:0.14,zelda2:1,time:1,storms:0.21,lullaby:0.25,gerudo:0.18,ballad:0.26,smw:0.17,kirby:0.17};
+var PUNIT={mario:0.16,zelda:0.14,zelda2:1,time:1,storms:0.21,lullaby:0.25,gerudo:0.18,ballad:0.26,smw:0.17,kirby:0.17,rudolph:0.125,joy:0.16,silent:0.2,manger:0.15};
 function noteTimes(){
   var t=[], i, d, tm=0, arr=(mode==='mario')?MARIO:(mode==='zelda')?ZELDA:(mode==='zelda2')?ZELDA2:(mode==='time')?TIME:SONGX[mode];
   for(i=0;i<notes.length;i++){
@@ -751,6 +829,7 @@ function setPrompt(txt,wait,m){
   var key=txt+'|'+(wait?1:0)+'|'+m; if(key===promptKey) return; promptKey=key;
   var p=$('prompt'); p.className=wait?'wait':''; p.style.setProperty('--pc',m>=0?col(m,50):'#e8343f');
   p.innerHTML=txt?'<span>'+txt+'</span>':'';
+  placeLegend();
 }
 
 /* ---------- user input ---------- */
@@ -875,6 +954,10 @@ function draw(now,dt){
   ctx.fillStyle=g; ctx.fillRect(0,HY-30,W,33);
   ctx.fillStyle='#ffd23f'; ctx.fillRect(0,HY-1,W,3);
   var pulse=0.5+0.5*Math.sin(now/130);
+  var clipTop=0, land=window.matchMedia('(orientation:landscape) and (max-height:520px)').matches, prEl=$('prompt');
+  if(land&&prEl.firstChild) clipTop=Math.min(H*0.45, prEl.offsetTop+prEl.offsetHeight+8);
+  ctx.save();
+  if(clipTop>0){ ctx.beginPath(); ctx.rect(0,clipTop,W,H-clipTop); ctx.clip(); }
   for(i=pv?0:cur;i<notes.length;i++){
     var bottom=HY-(off(i)-scroll); if(bottom<0) break; if(bottom-BARH>H) continue;
     m=notes[i]; x=xPct[m]*W/100;
@@ -887,6 +970,7 @@ function draw(now,dt){
     ctx.fillText(NAMES[m%12],x,top+BARH/2);
     ctx.restore();
   }
+  ctx.restore();
   for(i=particles.length-1;i>=0;i--){
     var p=particles[i]; p.life-=dt; if(p.life<=0){particles.splice(i,1);continue;}
     p.vy+=520*dt; p.x+=p.vx*dt; p.y+=p.vy*dt;
