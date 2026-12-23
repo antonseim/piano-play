@@ -95,7 +95,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1446;color:#fff;fon
 @keyframes pop{40%{transform:scale(1.18)}}
 #songTag{padding:0 12px 3px;font-weight:800;font-size:15px;color:#ffe27a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:20px}
 #songTag.pop{animation:pop .45s}
-#legend{position:absolute;right:4px;top:4px;z-index:3;width:50px;height:68px;pointer-events:none;border-radius:10px;background:rgba(255,255,255,.93);box-shadow:0 2px 8px #0008}
+#legend{position:absolute;right:5px;top:4px;z-index:3;width:200px;height:112px;pointer-events:none;border-radius:14px;background:rgba(255,255,255,.95);box-shadow:0 3px 12px #000a}
 #legend svg{display:block;width:100%;height:100%}
 #toast{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 56px);z-index:30;background:#fff;color:#222;border-radius:16px;padding:12px 14px;font-size:15px;font-weight:600;line-height:1.35;box-shadow:0 6px 24px #0008}
 </style>
@@ -120,7 +120,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1446;color:#fff;fon
   <div id="wrap">
     <canvas id="cv"></canvas>
     <div id="prompt"></div>
-    <div id="legend" hidden><svg id="legSvg" viewBox="0 0 64 84" aria-label="Note on treble clef"></svg></div>
+    <div id="legend" hidden><svg id="legSvg" viewBox="0 0 160 90" aria-label="Note on treble clef"></svg></div>
     <button id="prev" hidden>&#128266; Hear it first</button>
     <div id="done" hidden>
       <h2 id="doneTitle">&#127881; Great job! &#127881;</h2>
@@ -567,30 +567,100 @@ var LABELS={mario:'Mario \u00B7 Overworld Theme',smw:'Super Mario World \u00B7 O
  storms:'Zelda \u00B7 Song of Storms',lullaby:'Zelda \u00B7 Zelda\u2019s Lullaby',gerudo:'Zelda \u00B7 Gerudo Valley',ballad:'Zelda \u00B7 Ballad of the Goddess',kirby:'Kirby \u00B7 Green Greens',
  up:'Scales \u00B7 C Scale Up',updown:'Scales \u00B7 C Scale Up & Down',five:'Scales \u00B7 5-Finger Walk',black:'Scales \u00B7 Black-Key Scale',free:'Free Play \u00B7 Press any key'};
 var RANDOM_SONGS=['mario','smw','zelda','zelda2','time','storms','lullaby','gerudo','ballad','kirby'];
-/* ---------- treble-clef legend (clef + sharp glyphs: Noto Music, SIL OFL) ---------- */
-var CLEF_D='M314 801Q300 854 291.0 906.0Q282 958 282 1012Q282 1059 288.5 1100.5Q295 1142 307 1177Q320 1217 341.0 1252.5Q362 1288 385.5 1311.0Q409 1334 427 1334Q451 1334 493 1249Q514 1206 524.0 1156.0Q534 1106 534 1049Q534 978 515.0 907.5Q496 837 459.5 775.0Q423 713 372 666L407 498Q422 500 432.0 501.0Q442 502 447 502Q508 502 556.0 467.5Q604 433 632.5 377.0Q661 321 661 254Q661 177 621.5 115.5Q582 54 503 25Q508 8 532 -117Q538 -147 541.0 -164.5Q544 -182 545.0 -195.0Q546 -208 546 -225Q546 -275 521.5 -314.5Q497 -354 455.5 -376.0Q414 -398 363 -398Q311 -398 271.0 -378.5Q231 -359 208.0 -324.5Q185 -290 185 -245Q185 -197 211.5 -165.0Q238 -133 287 -133Q329 -133 355.5 -163.5Q382 -194 382 -236Q382 -272 357.0 -299.0Q332 -326 292 -326H282Q308 -365 364 -365Q433 -365 472.0 -320.0Q511 -275 511 -205Q511 -188 507.0 -159.5Q503 -131 493.0 -91.0Q483 -51 477.5 -25.0Q472 1 470 12Q436 2 390 2Q304 2 222 52Q142 102 96.0 184.0Q50 266 50 361Q50 451 91.0 530.0Q132 609 192.5 675.0Q253 741 314 801ZM341 826Q364 838 390.0 870.5Q416 903 440.0 945.0Q464 987 479.0 1029.5Q494 1072 494 1106Q494 1142 483.0 1163.0Q472 1184 445 1184Q421 1184 398.5 1162.0Q376 1140 358.5 1103.5Q341 1067 331.0 1022.0Q321 977 321 930Q321 898 327.5 872.0Q334 846 341 826ZM495 55Q593 97 593 227Q593 270 571.0 305.5Q549 341 512.0 362.0Q475 383 429 383ZM398 379Q371 373 347.0 353.5Q323 334 308.5 306.5Q294 279 294 248Q294 223 307.0 196.5Q320 170 339 154Q352 142 365 136Q380 129 380 123Q380 120 370 117Q332 126 301.5 151.0Q271 176 253.5 211.5Q236 247 236 287Q236 330 253.5 370.0Q271 410 302.5 442.0Q334 474 374 490L345 641Q229 547 174.5 456.5Q120 366 120 277Q120 212 154.0 156.0Q188 100 247.0 65.5Q306 31 380 31Q400 31 420.5 35.0Q441 39 464 45Z', SHARP_D='M97 46V189L50 177V277L97 290V486H128V298L195 314V509H226V322L275 333V234L226 220V77L275 89V-14L226 -26V-214H195V-34L128 -52V-247H97V-59L50 -71V32ZM195 70V214L128 197V54Z';
+/* ---------- staff legend: real notation (clef/sharp/rest glyphs: Noto Music, SIL OFL; origin = bottom staff line) ---------- */
+var GL={G:{d:'M314 801Q300 854 291.0 906.0Q282 958 282 1012Q282 1059 288.5 1100.5Q295 1142 307 1177Q320 1217 341.0 1252.5Q362 1288 385.5 1311.0Q409 1334 427 1334Q451 1334 493 1249Q514 1206 524.0 1156.0Q534 1106 534 1049Q534 978 515.0 907.5Q496 837 459.5 775.0Q423 713 372 666L407 498Q422 500 432.0 501.0Q442 502 447 502Q508 502 556.0 467.5Q604 433 632.5 377.0Q661 321 661 254Q661 177 621.5 115.5Q582 54 503 25Q508 8 532 -117Q538 -147 541.0 -164.5Q544 -182 545.0 -195.0Q546 -208 546 -225Q546 -275 521.5 -314.5Q497 -354 455.5 -376.0Q414 -398 363 -398Q311 -398 271.0 -378.5Q231 -359 208.0 -324.5Q185 -290 185 -245Q185 -197 211.5 -165.0Q238 -133 287 -133Q329 -133 355.5 -163.5Q382 -194 382 -236Q382 -272 357.0 -299.0Q332 -326 292 -326H282Q308 -365 364 -365Q433 -365 472.0 -320.0Q511 -275 511 -205Q511 -188 507.0 -159.5Q503 -131 493.0 -91.0Q483 -51 477.5 -25.0Q472 1 470 12Q436 2 390 2Q304 2 222 52Q142 102 96.0 184.0Q50 266 50 361Q50 451 91.0 530.0Q132 609 192.5 675.0Q253 741 314 801ZM341 826Q364 838 390.0 870.5Q416 903 440.0 945.0Q464 987 479.0 1029.5Q494 1072 494 1106Q494 1142 483.0 1163.0Q472 1184 445 1184Q421 1184 398.5 1162.0Q376 1140 358.5 1103.5Q341 1067 331.0 1022.0Q321 977 321 930Q321 898 327.5 872.0Q334 846 341 826ZM495 55Q593 97 593 227Q593 270 571.0 305.5Q549 341 512.0 362.0Q475 383 429 383ZM398 379Q371 373 347.0 353.5Q323 334 308.5 306.5Q294 279 294 248Q294 223 307.0 196.5Q320 170 339 154Q352 142 365 136Q380 129 380 123Q380 120 370 117Q332 126 301.5 151.0Q271 176 253.5 211.5Q236 247 236 287Q236 330 253.5 370.0Q271 410 302.5 442.0Q334 474 374 490L345 641Q229 547 174.5 456.5Q120 366 120 277Q120 212 154.0 156.0Q188 100 247.0 65.5Q306 31 380 31Q400 31 420.5 35.0Q441 39 464 45Z',b:[50,-398,661,1334]},F:{d:'M50 123Q216 231 288 301Q336 348 373.0 408.5Q410 469 431.5 536.0Q453 603 453 669Q453 728 435.0 773.5Q417 819 383.0 845.0Q349 871 302 871Q284 871 264.5 867.0Q245 863 224 855Q181 839 158.0 813.5Q135 788 135 765Q135 756 143.0 752.0Q151 748 158 748Q168 748 183 752Q190 754 196.5 755.0Q203 756 210 756Q248 756 272.0 733.5Q296 711 296 674Q296 638 266.0 612.0Q236 586 195 586Q146 586 111.0 617.0Q76 648 76 697Q76 756 109.0 802.0Q142 848 198.5 874.0Q255 900 324 900Q400 900 460.0 867.0Q520 834 555.5 776.5Q591 719 591 646Q591 551 538 464Q511 419 476.5 379.0Q442 339 389.0 297.5Q336 256 256.0 208.0Q176 160 57 101ZM687.0 809.0Q710 809 726.0 793.0Q742 777 742.0 754.0Q742 731 726.0 715.5Q710 700 687.0 700.0Q664 700 648.0 715.5Q632 731 632.0 754.0Q632 777 648.0 793.0Q664 809 687.0 809.0ZM687.0 589.0Q710 589 726.0 573.0Q742 557 742.0 534.0Q742 511 726.0 495.5Q710 480 687.0 480.0Q664 480 648.0 495.5Q632 511 632.0 534.0Q632 557 648.0 573.0Q664 589 687.0 589.0Z',b:[50,101,742,900]},S:{d:'M97 46V189L50 177V277L97 290V486H128V298L195 314V509H226V322L275 333V234L226 220V77L275 89V-14L226 -26V-214H195V-34L128 -52V-247H97V-59L50 -71V32ZM195 70V214L128 197V54Z',b:[50,-247,275,509]},
+ R4:{d:'M147 878 307 683Q257 624 230.0 581.0Q203 538 203 494Q203 457 227.0 416.5Q251 376 303 314L287 292Q243 320 205 320Q177 320 163.0 301.5Q149 283 149 257Q149 225 162.5 196.5Q176 168 199 142L186 123Q117 173 84.0 214.0Q51 255 51 303Q51 346 78.0 366.0Q105 386 143 386Q173 386 221 363V365L67 570Q168 659 168 736Q168 797 104 878Z',b:[51,123,307,878]},R8:{d:'M155 269 251 609Q230 590 203.5 582.0Q177 574 151 574Q108 574 79.0 597.0Q50 620 50 663Q50 691 70.0 710.5Q90 730 121 730Q150 730 168.5 711.5Q187 693 187 662Q187 640 177 623Q177 617 189 617Q244 617 294 703H312L191 269Z',b:[50,269,312,730]},R16:{d:'M155 147 251 487Q230 468 203.5 460.0Q177 452 151 452Q108 452 79.0 475.0Q50 498 50 541Q50 569 69.5 588.5Q89 608 121 608Q150 608 168.5 589.5Q187 571 187 540Q187 518 177 501Q177 495 189 495Q230 495 267 541L319 731Q298 712 271.5 704.0Q245 696 219 696Q176 696 147.0 719.0Q118 742 118 785Q118 813 138.0 832.5Q158 852 189 852Q219 852 237.0 833.0Q255 814 255 784Q255 774 252.0 763.5Q249 753 245 745Q245 739 257 739Q312 739 362 825H380L191 147Z',b:[50,147,380,852]}};
 var LET=[[0,0],[0,1],[1,0],[1,1],[2,0],[3,0],[3,1],[4,0],[4,1],[5,0],[5,1],[6,0]]; /* pitch class -> [letter index C..B, sharp?] */
-function legendSVG(m){
-  var pc=((m%12)+12)%12, L=LET[pc], oct=Math.floor(m/12)-1, p=(oct*7+L[0])-30; /* p=0: E4, bottom line; +1 per line/space */
-  var S=7, Y0=62, k=S/250, i, o='';
-  function Y(q){return Y0-q*S/2;}
-  for(i=0;i<5;i++) o+='<line x1="2" x2="62" y1="'+Y(i*2)+'" y2="'+Y(i*2)+'" stroke="#222" stroke-width="1"/>';
-  o+='<path transform="translate(2,'+Y(2)+') scale('+k+','+(-k)+')" d="'+CLEF_D+'" fill="#222"/>';
-  var nx=44, ny=Y(p), q;
-  for(q=-2;q>=p;q-=2) o+='<line x1="'+(nx-8)+'" x2="'+(nx+8)+'" y1="'+Y(q)+'" y2="'+Y(q)+'" stroke="#222" stroke-width="1.2"/>';
-  for(q=10;q<=p;q+=2) o+='<line x1="'+(nx-8)+'" x2="'+(nx+8)+'" y1="'+Y(q)+'" y2="'+Y(q)+'" stroke="#222" stroke-width="1.2"/>';
-  if(L[1]) o+='<path transform="translate('+(nx-19-50*k)+','+(ny+131*k)+') scale('+k+','+(-k)+')" d="'+SHARP_D+'" fill="#222"/>';
-  if(p<6) o+='<line x1="'+(nx+5.2)+'" x2="'+(nx+5.2)+'" y1="'+ny+'" y2="'+(ny-24)+'" stroke="#222" stroke-width="1.4"/>';
-  else o+='<line x1="'+(nx-5.2)+'" x2="'+(nx-5.2)+'" y1="'+ny+'" y2="'+(ny+24)+'" stroke="#222" stroke-width="1.4"/>';
-  o+='<ellipse cx="'+nx+'" cy="'+ny+'" rx="5.6" ry="3.9" transform="rotate(-20 '+nx+' '+ny+')" fill="'+col(m,52)+'" stroke="#222" stroke-width="1.2"/>';
-  o+='<text x="32" y="81" text-anchor="middle" font-size="10" font-weight="800" fill="#333" font-family="-apple-system,Helvetica,sans-serif">'+nameOf(m).replace('#','\u266F')+'</text>';
+/* rhythm: durations in sixteenths (1=16th, 2=8th, 3=dotted 8th, 4=quarter, 6=dotted quarter, 8=half, 12=dotted half, 16=whole) */
+var STD=[16,12,8,6,4,3,2,1];
+function stdBelow(n){ for(var i=0;i<STD.length;i++) if(STD[i]<=n) return STD[i]; return 1; }
+var MARIO_RH=[[2,0],[2,2],[2,2],[2,0],[2,0],[4,4],[2,4],[6,0],[2,4],[6,0],[4,0],[4,0],[2,0],[4,0],[3,0],[3,0],[3,0],[4,0],[2,0],[2,2],[4,0],[2,0],[2,0],[6,0]];
+var RH_LAST={mario:6,zelda:12,zelda2:8,time:8,storms:16,lullaby:12,ballad:8,gerudo:8,smw:4,kirby:8};
+var RH_UNIT={zelda:1,smw:1,storms:2,lullaby:2,ballad:2,gerudo:2,kirby:2}; /* sixteenths per delta unit */
+function rhythm(){
+  var n=notes.length, out=[], i, arr, t, d, v, r;
+  if(mode==='mario') return MARIO_RH.slice();
+  arr=(mode==='zelda')?ZELDA:(mode==='zelda2')?ZELDA2:(mode==='time')?TIME:SONGX[mode];
+  for(i=0;i<n;i++){
+    if(!arr){ out.push([4,0]); continue; }
+    if(i===n-1){ out.push([RH_LAST[mode]||8,0]); continue; }
+    d=arr[i+1][1]; t=Math.max(1,Math.round((mode==='zelda2'||mode==='time')?d/0.125:d*RH_UNIT[mode]));
+    if(mode==='zelda2'||mode==='time'){ /* video timings are approximate: snap to the nearest note value, no invented rests */
+      v=STD[0]; for(var z=1;z<STD.length;z++) if(Math.abs(STD[z]-t)<=Math.abs(v-t)) v=STD[z]; r=0;
+    } else { v=stdBelow(t); r=t-v; if(r>0) r=stdBelow(r); else r=0; }
+    out.push([v,r]);
+  }
+  return out;
+}
+var RH=[];
+var DNAME={16:['whole'],12:['dotted','half'],8:['half'],6:['dotted','quarter'],4:['quarter'],3:['dotted','eighth'],2:['eighth'],1:['16th']};
+function glyph(g,x,yo,k,fill){ /* place glyph with its bounding box centre at x, origin y = yo */
+  var b=GL[g].b; return '<path transform="translate('+(x-(b[0]+b[2])/2*k)+','+yo+') scale('+k+','+(-k)+')" d="'+GL[g].d+'" fill="'+(fill||'#222')+'"/>';
+}
+function restSVG(v,x,Y,S,k){
+  var o='', base=stdBelow(v), dot=(base===12||base===6||base===3);
+  var core=(base===12)?8:(base===6)?4:(base===3)?2:base;
+  if(core===16) o+='<rect x="'+(x-8)+'" y="'+Y(6)+'" width="16" height="'+(S*0.5)+'" fill="#222"/>';
+  else if(core===8) o+='<rect x="'+(x-8)+'" y="'+(Y(4)-S*0.5)+'" width="16" height="'+(S*0.5)+'" fill="#222"/>';
+  else o+=glyph(core===4?'R4':core===2?'R8':'R16',x,Y(0),k);
+  if(dot) o+='<circle cx="'+(x+11)+'" cy="'+(Y(4)-S*0.25)+'" r="2.1" fill="#222"/>';
   return o;
 }
-var legKey=-2;
-function setLegend(m){
-  if(m===legKey) return; legKey=m;
-  var lg=$('legend'); if(m<0){ lg.hidden=true; return; }
-  $('legSvg').innerHTML=legendSVG(m); lg.hidden=false;
+function legendSVG(m,v,r,restOnly){
+  var bass=m<60, pc=((m%12)+12)%12, L=LET[pc], oct=Math.floor(m/12)-1, d=oct*7+L[0];
+  var p=bass?d-18:d-30, ott=0; /* p=0 is the bottom staff line: E4 (treble) / G2 (bass) */
+  while(p<-6){ p+=7; ott++; }
+  var S=10, Y0=70, k=S/250, i, q, o='';
+  function Y(q){return Y0-q*S/2;}
+  var STAFF_R=124;
+  for(i=0;i<5;i++) o+='<line x1="2" x2="'+STAFF_R+'" y1="'+Y(i*2)+'" y2="'+Y(i*2)+'" stroke="#222" stroke-width="1.1"/>';
+  o+='<line x1="'+STAFF_R+'" x2="'+STAFF_R+'" y1="'+Y(0)+'" y2="'+Y(8)+'" stroke="#222" stroke-width="1.4"/>';
+  if(bass) o+='<path transform="translate(2,'+Y(0)+') scale('+k+','+(-k)+')" d="'+GL.F.d+'" fill="#222"/>';
+  else o+='<path transform="translate(2,'+Y(0)+') scale('+k+','+(-k)+')" d="'+GL.G.d+'" fill="#222"/>';
+  var nx=82, ny=Y(p), rx=7.6, ry=5.3;
+  if(restOnly){
+    o+=restSVG(v,nx,Y,S,k);
+  } else {
+    for(q=-2;q>=p;q-=2) o+='<line x1="'+(nx-13)+'" x2="'+(nx+13)+'" y1="'+Y(q)+'" y2="'+Y(q)+'" stroke="#222" stroke-width="1.5"/>';
+    for(q=10;q<=p;q+=2) o+='<line x1="'+(nx-13)+'" x2="'+(nx+13)+'" y1="'+Y(q)+'" y2="'+Y(q)+'" stroke="#222" stroke-width="1.5"/>';
+    if(L[1]) o+='<path transform="translate('+(nx-27-50*k)+','+(ny+131*k)+') scale('+k+','+(-k)+')" d="'+GL.S.d+'" fill="#222"/>';
+    var base=stdBelow(v), dot=(base===12||base===6||base===3), core=(base===12)?8:(base===6)?4:(base===3)?2:base;
+    var open=(core>=8), stem=(core<16), flags=(core===2)?1:(core===1)?2:0, down=(p>=4);
+    var sx=down?nx-rx+1:nx+rx-1, L2=S*3.5+(flags>1?S*0.7:0);
+    if(stem){
+      var ey=down?ny+L2:ny-L2;
+      o+='<line x1="'+sx+'" x2="'+sx+'" y1="'+ny+'" y2="'+ey+'" stroke="#222" stroke-width="2.2"/>';
+      for(i=0;i<flags;i++){
+        var fy=down?ey-i*S*0.85:ey+i*S*0.85, sg=down?-1:1;
+        o+='<path d="M'+sx+','+fy+' C'+(sx+3)+','+(fy+sg*10)+' '+(sx+19)+','+(fy+sg*13)+' '+(sx+13)+','+(fy+sg*29)+'" fill="none" stroke="#222" stroke-width="3.6" stroke-linecap="round"/>';
+      }
+    }
+    if(core===16) o+='<ellipse cx="'+nx+'" cy="'+ny+'" rx="'+(rx+2)+'" ry="'+(ry+0.4)+'" fill="#fff" stroke="'+col(m,40)+'" stroke-width="3.6"/><ellipse cx="'+nx+'" cy="'+ny+'" rx="'+(rx+2)+'" ry="'+(ry+0.4)+'" fill="none" stroke="#222" stroke-width="1"/>';
+    else if(open) o+='<ellipse cx="'+nx+'" cy="'+ny+'" rx="'+rx+'" ry="'+ry+'" transform="rotate(-20 '+nx+' '+ny+')" fill="#fff" stroke="'+col(m,40)+'" stroke-width="3.4"/><ellipse cx="'+nx+'" cy="'+ny+'" rx="'+(rx+1.6)+'" ry="'+(ry+1.6)+'" transform="rotate(-20 '+nx+' '+ny+')" fill="none" stroke="#222" stroke-width="1"/>';
+    else o+='<ellipse cx="'+nx+'" cy="'+ny+'" rx="'+rx+'" ry="'+ry+'" transform="rotate(-20 '+nx+' '+ny+')" fill="'+col(m,52)+'" stroke="#222" stroke-width="1.4"/>';
+    if(dot) o+='<circle cx="'+(nx+rx+9)+'" cy="'+(ny-((p%2===0)?S*0.25:0))+'" r="2.3" fill="#222"/>';
+    if(r>0) o+=restSVG(r,nx+30,Y,S,k);
+  }
+  var nm=nameOf(m).replace('#','\u266F'); if(ott) nm+=' (8vb)';
+  var cx=143, F='font-family="-apple-system,Helvetica,sans-serif" text-anchor="middle" font-weight="800"';
+  o+='<text x="'+cx+'" y="30" font-size="13" fill="#222" '+F+'>'+(restOnly?'rest':nm)+'</text>';
+  var dn=DNAME[stdBelow(restOnly?v:v)]||['note'];
+  for(i=0;i<dn.length;i++) o+='<text x="'+cx+'" y="'+(42+i*10)+'" font-size="8" fill="#5b4a9a" '+F+'>'+dn[i]+'</text>';
+  o+='<text x="'+cx+'" y="'+(42+dn.length*10)+'" font-size="8" fill="#5b4a9a" '+F+'>'+(restOnly?'rest':'note')+'</text>';
+  return o;
+}
+var legKey='';
+function placeLegend(){
+  var lg=$('legend'), wr=$('wrap').getBoundingClientRect();
+  var lw=Math.max(80,Math.min(320,wr.width-10,wr.height*0.6*16/9)), lh=lw*9/16;
+  lg.style.width=lw+'px'; lg.style.height=lh+'px';
+  $('prompt').style.top=(lg.hidden?8:Math.round(lh+10))+'px';
+}
+function setLegend(m,v,r,ro){
+  var key=m<0?'x':m+'|'+v+'|'+r+'|'+(ro?1:0);
+  if(key===legKey) return; legKey=key;
+  var lg=$('legend'); if(m<0){ lg.hidden=true; placeLegend(); return; }
+  $('legSvg').innerHTML=legendSVG(m,v,r,ro); lg.hidden=false; placeLegend();
 }
 /* ---------- "Hear it first": the computer plays the song once at its real timing ---------- */
 var pv=null, PLEAD=0.9, PHOLD=1.3;
@@ -635,7 +705,7 @@ function previewStep(){
 }
 function setStars(n){stars=n;starN.textContent=n;}
 function restart(){
-  pv=null; lastFree=-1; notes=seq(); buildOffs(); cur=0; scroll=-Math.max(H*0.55,140); finished=false; waiting=false; particles=[];
+  pv=null; lastFree=-1; notes=seq(); RH=rhythm(); buildOffs(); cur=0; scroll=-Math.max(H*0.55,140); finished=false; waiting=false; particles=[];
   clearTimeout(doneTimer); $('done').hidden=true; setStars(0);
   latchPc=-1; latchM=-1; micFresh=true; tgtKey=-1; tgtWait=false;
   setPrompt('');
@@ -828,7 +898,7 @@ function draw(now,dt){
 function resize(){
   var r=$('wrap').getBoundingClientRect(), dpr=Math.min(window.devicePixelRatio||1,3);
   W=Math.max(50,r.width); H=Math.max(50,r.height); HY=H-3;
-  cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); ctx.setTransform(dpr,0,0,dpr,0,0);
+  cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); ctx.setTransform(dpr,0,0,dpr,0,0); placeLegend();
 }
 window.addEventListener('resize',resize); window.addEventListener('orientationchange',function(){setTimeout(resize,200);});
 if(window.ResizeObserver) new ResizeObserver(resize).observe($('wrap'));
@@ -857,12 +927,21 @@ function loop(ts){
     var nm=NAMES[tk%12];
     if(tw) setPrompt('PLAY '+nm+(micOn&&anyOct?' (any '+nm+')':'')+' \uD83C\uDFB9',true,tk); else setPrompt('Next: '+nm,false,tk);
   }
-  var ln=-1;
+  var ln=-1, lv=4, lr=0, lro=false, rh, ix;
   if(menuOpen||finished) ln=-1;
-  else if(pv) ln=notes.length?notes[Math.max(0,pv.i-1)]:-1;
+  else if(pv){
+    ix=notes.length?Math.max(0,pv.i-1):-1;
+    if(ix>=0){
+      ln=notes[ix]; rh=RH[ix]||[4,0]; lv=rh[0]; lr=rh[1];
+      if(lr>0&&pv.i>0&&ix+1<notes.length){
+        var pel=(performance.now()-pv.t0)/1000, pon=pv.tt[ix], pio=pv.tt[ix+1]-pon;
+        if(pel>pon+pio*lv/(lv+lr)){ lro=true; lv=lr; lr=0; } /* the rest part of this moment */
+      }
+    }
+  }
   else if(mode==='free') ln=lastFree;
-  else if(cur<notes.length) ln=notes[cur];
-  setLegend(ln);
+  else if(cur<notes.length){ ln=notes[cur]; rh=RH[cur]||[4,0]; lv=rh[0]; lr=rh[1]; }
+  setLegend(ln,lv,lr,lro);
   if(pv){ cand=-1; cnt=0; }
   else if(micOn&&analyser&&ts-lastDet>=25){ lastDet=ts; detect(ts); }
   var sp=(!menuOpen&&mode!=='free'&&notes.length&&!finished&&(pv||cur===0))?(pv?2:1):0;
