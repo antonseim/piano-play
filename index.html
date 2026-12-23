@@ -106,11 +106,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1446;color:#fff;fon
   .pill{padding:6px 11px;font-size:15px}
   .btn{padding:7px 11px;font-size:13px}
   #bMic{min-width:0}
-  #songTag{padding:6px 16px 3px;min-height:22px;font-size:14px}
+  #songTag{padding:4px 16px;min-height:48px;font-size:14px;display:flex;align-items:center}
   #status{padding:4px 16px 8px;gap:12px}
   #kb{height:clamp(120px,31vh,156px)}
   #legend{right:16px;top:12px}
-  #prev{bottom:28px;padding:10px 18px;font-size:clamp(16px,3.2vw,20px)}
+  #prev{padding:10px 18px;font-size:clamp(16px,3.2vw,20px)}
   #prompt{font-size:clamp(13px,2.4vw,16px);z-index:4}
   #prompt span{padding:2px 9px}
 }
@@ -120,7 +120,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1446;color:#fff;fon
   .btn{padding:6px 8px;font-size:12px}
   #songTag{padding:4px 12px 2px}
   #status{padding:3px 12px 6px;gap:8px}
-  #prev{bottom:18px;padding:8px 14px}
+  #songTag{min-height:44px;padding:3px 12px}
+  #prev{padding:8px 14px}
 }
 #legend svg{display:block;width:100%;height:100%}
 #toast{position:absolute;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 56px);z-index:30;background:#fff;color:#222;border-radius:16px;padding:12px 14px;font-size:15px;font-weight:600;line-height:1.35;box-shadow:0 6px 24px #0008}
@@ -733,6 +734,27 @@ function placeLegend(){
     pr.style.textAlign='center';
     pr.style.zIndex='';
   }
+  placePrev(land);
+}
+function placePrev(land){
+  var pb=$('prev'), tag=$('songTag');
+  if(!land){
+    pb.style.position=''; pb.style.top=''; pb.style.right=''; pb.style.left=''; pb.style.bottom='';
+    pb.style.marginLeft=''; pb.style.marginRight='';
+    tag.style.paddingRight='';
+    return;
+  }
+  /* Landscape: keep Hear it first on the title row, out of the falling-note lanes. */
+  var tr=tag.getBoundingClientRect();
+  var bh=pb.offsetHeight||40, bw=pb.offsetWidth||160;
+  pb.style.position='fixed';
+  pb.style.left='auto';
+  pb.style.bottom='auto';
+  pb.style.marginLeft='0';
+  pb.style.marginRight='0';
+  pb.style.right=Math.max(12, Math.round(window.innerWidth-tr.right+16))+'px';
+  pb.style.top=Math.round(tr.top+(tr.height-bh)/2)+'px';
+  tag.style.paddingRight=pb.hidden?'16px':Math.round(bw+28)+'px';
 }
 function setLegend(m,v,r,ro){
   var key=m<0?'x':m+'|'+v+'|'+r+'|'+(ro?1:0);
@@ -1029,7 +1051,7 @@ function loop(ts){
   if(pv){ cand=-1; cnt=0; }
   else if(micOn&&analyser&&ts-lastDet>=25){ lastDet=ts; detect(ts); }
   var sp=(!menuOpen&&mode!=='free'&&notes.length&&!finished&&(pv||cur===0))?(pv?2:1):0;
-  if(sp!==prevState){ prevState=sp; var pb=$('prev'); pb.hidden=!sp; pb.className=sp===2?'stop':''; pb.innerHTML=sp===2?'&#9209;&#65039; Stop':'&#128266; Hear it first'; }
+  if(sp!==prevState){ prevState=sp; var pb=$('prev'); pb.hidden=!sp; pb.className=sp===2?'stop':''; pb.innerHTML=sp===2?'&#9209;&#65039; Stop':'&#128266; Hear it first'; placeLegend(); }
   if(micOn&&ts-lastHearT>100){ lastHearT=ts; updateHear(ts); }
   draw(ts,dt);
   requestAnimationFrame(loop);
