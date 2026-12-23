@@ -35,6 +35,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1446;color:#fff;fon
 #prompt span{display:inline-block;border-radius:999px;padding:4px 18px;background:rgba(0,0,0,.35)}
 #prompt.wait span{background:var(--pc,#e8343f);animation:bump .7s infinite}
 @keyframes bump{50%{transform:scale(1.1)}}
+#prev{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);z-index:4;appearance:none;-webkit-appearance:none;border:0;border-radius:999px;padding:14px 26px;font:900 clamp(20px,5.6vw,26px)/1 inherit;font-family:inherit;color:#fff;background:linear-gradient(#38bdf8,#0369a1);box-shadow:0 4px 0 #075985,0 0 0 3px #fff8,0 6px 22px #000a;touch-action:manipulation;white-space:nowrap;animation:bump 1.4s infinite}
+#prev:active{transform:translateX(-50%) scale(.95)}
+#prev.stop{background:linear-gradient(#f87171,#b91c1c);box-shadow:0 4px 0 #7f1d1d,0 0 0 3px #fff8,0 6px 22px #000a;font-size:clamp(16px,4.6vw,20px);padding:10px 20px;animation:none;opacity:.92}
 #done{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(20,10,60,.78);text-align:center;z-index:5}
 #done h2{margin:0;font-size:clamp(30px,8vw,52px)}
 #done p{margin:0;font-size:22px}
@@ -108,6 +111,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1446;color:#fff;fon
   <div id="wrap">
     <canvas id="cv"></canvas>
     <div id="prompt"></div>
+    <button id="prev" hidden>&#128266; Hear it first</button>
     <div id="done" hidden>
       <h2 id="doneTitle">&#127881; Great job! &#127881;</h2>
       <p id="doneTxt"></p>
@@ -540,9 +544,50 @@ function seq(){
   return [];
 }
 var starN=$('starN');
+/* ---------- "Hear it first": the computer plays the song once at its real timing ---------- */
+var pv=null, PLEAD=0.9, PHOLD=1.3;
+/* seconds per delta unit (the songs' own units: mario=eighths, zelda=sixteenths, zelda2/time=seconds, extra songs=eighths-ish) */
+var PUNIT={mario:0.16,zelda:0.14,zelda2:1,time:1,storms:0.21,lullaby:0.25,gerudo:0.18,ballad:0.26,smw:0.17,kirby:0.17};
+function noteTimes(){
+  var t=[], i, d, tm=0, arr=(mode==='mario')?MARIO:(mode==='zelda')?ZELDA:(mode==='zelda2')?ZELDA2:(mode==='time')?TIME:SONGX[mode];
+  for(i=0;i<notes.length;i++){
+    if(arr){ d=arr[i][1]*PUNIT[mode]; if(i>0) tm+=d; }
+    else tm=i*0.5;  /* scales: steady beat */
+    t.push(tm);
+  }
+  return t;
+}
+function startPreview(){
+  if(menuOpen||mode==='free'||finished) return;
+  ensureAudio(); if(!soundOn){ soundOn=true; refreshUI(); }
+  restart();
+  if(!notes.length) return;
+  var tt=noteTimes();
+  pv={t0:performance.now()+PLEAD*1000, tt:tt, i:0, s0:scroll, end:tt[tt.length-1]+PHOLD, log:[]};
+  heard=-1; cand=-1; cnt=0;
+}
+function stopPreview(){ if(pv){ restart(); } }
+function previewStep(){
+  var el=(performance.now()-pv.t0)/1000, n=notes.length, i;
+  while(pv.i<n&&pv.tt[pv.i]<=el){
+    i=pv.i; var m=notes[i], nx=(i+1<n)?pv.tt[i+1]-pv.tt[i]:1.6;
+    playTone(m,Math.min(1.6,Math.max(0.45,nx*1.1)));
+    flash(m,false,Math.min(450,Math.max(220,nx*800))); sparkle(m);
+    pv.log.push(m); pv.i++;
+  }
+  /* scroll so that note i reaches the hit line exactly at its own time */
+  if(el<0) scroll=pv.s0+(off(0)-pv.s0)*(el+PLEAD)/PLEAD;
+  else if(pv.i>=n) scroll=off(n-1);
+  else {
+    var j=pv.i-1; if(j<0) j=0;
+    var a=pv.tt[j], b=pv.tt[Math.min(n-1,j+1)];
+    scroll=(b>a)?off(j)+(off(Math.min(n-1,j+1))-off(j))*Math.min(1,Math.max(0,(el-a)/(b-a))):off(j);
+  }
+  if(el>=pv.end){ var lg=pv.log; restart(); window.__previewLog=lg; toast('\uD83C\uDFB9 Your turn! Play the song!',2200); }
+}
 function setStars(n){stars=n;starN.textContent=n;}
 function restart(){
-  notes=seq(); buildOffs(); cur=0; scroll=-Math.max(H*0.55,140); finished=false; waiting=false; particles=[];
+  pv=null; notes=seq(); buildOffs(); cur=0; scroll=-Math.max(H*0.55,140); finished=false; waiting=false; particles=[];
   clearTimeout(doneTimer); $('done').hidden=true; setStars(0);
   latchPc=-1; latchM=-1; micFresh=true; tgtKey=-1; tgtWait=false;
   setPrompt('');
@@ -550,10 +595,10 @@ function restart(){
 function visible(i){return (HY-(off(i)-scroll))>0;}
 
 var latchPc=-1, latchM=-1, micFresh=true, tgtKey=-1, tgtWait=false;
-function flash(m,wrong){
+function flash(m,wrong,ms){
   var el=keyEl[m]; if(!el) return;
   var cls=wrong?'wrong':'down'; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
-  setTimeout(function(){el.classList.remove(cls);},wrong?260:170);
+  setTimeout(function(){el.classList.remove(cls);},wrong?260:(ms||170));
 }
 function sparkle(m){
   var x=(xPct[m]||50)*W/100, i;
@@ -563,7 +608,7 @@ function sparkle(m){
   }
 }
 function tryHit(m,src){
-  if(menuOpen||finished) return false;
+  if(menuOpen||finished||pv) return false;
   if(mode==='free'){
     setStars(stars+1); sparkle(m); latchPc=m%12; micFresh=false; return true;
   }
@@ -712,7 +757,7 @@ function draw(now,dt){
   ctx.fillStyle=g; ctx.fillRect(0,HY-30,W,33);
   ctx.fillStyle='#ffd23f'; ctx.fillRect(0,HY-1,W,3);
   var pulse=0.5+0.5*Math.sin(now/130);
-  for(i=cur;i<notes.length;i++){
+  for(i=pv?0:cur;i<notes.length;i++){
     var bottom=HY-(off(i)-scroll); if(bottom<0) break; if(bottom-BARH>H) continue;
     m=notes[i]; x=xPct[m]*W/100;
     var bw=(isBlack(m)?0.5:0.76)*wPx, isT=(i===cur&&waiting), top=bottom-BARH;
@@ -741,28 +786,33 @@ window.addEventListener('resize',resize); window.addEventListener('orientationch
 if(window.ResizeObserver) new ResizeObserver(resize).observe($('wrap'));
 
 /* ---------- main loop ---------- */
-var lastT=0, lastHearT=0;
+var lastT=0, lastHearT=0, prevState=-1;
 function loop(ts){
   var dt=Math.min(0.05,(ts-lastT)/1000||0.016); lastT=ts;
-  if(!menuOpen&&!finished&&notes.length){
+  if(pv&&!menuOpen) previewStep();
+  else if(!menuOpen&&!finished&&notes.length){
     var tgt=off(cur); if(scroll<tgt) scroll=Math.min(tgt,scroll+SPEED*dt);
     waiting=scroll>=tgt-0.5;
   } else waiting=false;
   /* target highlight + prompt */
   var tk=-1, tw=false;
-  if(!menuOpen&&!finished&&notes.length&&cur<notes.length){ tk=notes[cur]; tw=waiting; }
+  if(!pv&&!menuOpen&&!finished&&notes.length&&cur<notes.length){ tk=notes[cur]; tw=waiting; }
   if(tk!==tgtKey||tw!==tgtWait){
     if(keyEl[tgtKey]) keyEl[tgtKey].classList.remove('target','wait');
     tgtKey=tk; tgtWait=tw;
     if(tk>=0&&keyEl[tk]){ keyEl[tk].classList.add('target'); if(tw) keyEl[tk].classList.add('wait'); }
   }
   if(menuOpen||finished) {}
+  else if(pv) setPrompt('\uD83D\uDC42 Listen and watch!',false,-1);
   else if(mode==='free') setPrompt('Free play \u2013 press any key!',false,-1);
   else if(tk>=0){
     var nm=NAMES[tk%12];
     if(tw) setPrompt('PLAY '+nm+(micOn&&anyOct?' (any '+nm+')':'')+' \uD83C\uDFB9',true,tk); else setPrompt('Next: '+nm,false,tk);
   }
-  if(micOn&&analyser&&ts-lastDet>=25){ lastDet=ts; detect(ts); }
+  if(pv){ cand=-1; cnt=0; }
+  else if(micOn&&analyser&&ts-lastDet>=25){ lastDet=ts; detect(ts); }
+  var sp=(!menuOpen&&mode!=='free'&&notes.length&&!finished&&(pv||cur===0))?(pv?2:1):0;
+  if(sp!==prevState){ prevState=sp; var pb=$('prev'); pb.hidden=!sp; pb.className=sp===2?'stop':''; pb.innerHTML=sp===2?'&#9209;&#65039; Stop':'&#128266; Hear it first'; }
   if(micOn&&ts-lastHearT>100){ lastHearT=ts; updateHear(ts); }
   draw(ts,dt);
   requestAnimationFrame(loop);
@@ -781,13 +831,14 @@ function refreshUI(){
   Array.prototype.forEach.call($('optMode').children,function(b){b.classList.toggle('sel',b.dataset.mode===mode);});
   setTimeout(resize,0);
 }
-function openMenu(){menuOpen=true;$('menu').hidden=false;}
+function openMenu(){stopPreview();menuOpen=true;$('menu').hidden=false;}
 function closeMenu(){menuOpen=false;$('menu').hidden=true;ensureAudio();resize();}
 function newGame(){build();resize();restart();refreshUI();}
 $('bMic').addEventListener('click',toggleMic); $('mMic').addEventListener('click',toggleMic);
 function togAny(){anyOct=!anyOct;refreshUI();} $('bAny').addEventListener('click',togAny); $('mAny').addEventListener('click',togAny);
 function togSnd(){soundOn=!soundOn;refreshUI();if(soundOn) ensureAudio();} $('bSnd').addEventListener('click',togSnd); $('mSnd').addEventListener('click',togSnd);
 $('bRes').addEventListener('click',function(){restart();});
+$('prev').addEventListener('click',function(){ ensureAudio(); if(pv) stopPreview(); else startPreview(); });
 $('bAgain').addEventListener('click',function(){restart();});
 $('bMenu').addEventListener('click',openMenu);
 $('bGo').addEventListener('click',function(){closeMenu();restart();});
