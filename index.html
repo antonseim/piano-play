@@ -883,19 +883,20 @@ function tryHit(m,src){
   setStars(stars+1); bumpSession(); latchPc=m%12; latchM=m; micFresh=false; cur++;
   if(cur>=notes.length){
     finished=true;
-    if(isZeldaSong()) startHero();
+    if(HERO_ENABLED&&isZeldaSong()) startHero();
     else doneTimer=setTimeout(showDone,600);
   }
   return true;
 }
 function isZeldaSong(){return mode==='zelda'||mode==='zelda2'||mode==='time'||mode==='storms'||mode==='lullaby'||mode==='gerudo'||mode==='ballad';}
+var HERO_ENABLED=false;
 var hero=null, fanfareNodes=[];
 function stopFanfare(){
   for(var i=0;i<fanfareNodes.length;i++){ try{ fanfareNodes[i].stop(); }catch(e){} }
   fanfareNodes=[];
 }
 function playFanfare(){
-  if(!soundOn) return;
+  if(!HERO_ENABLED||!soundOn) return;
   ensureAudio(); if(!ac||ac.state!=='running') return;
   stopFanfare();
   var t=ac.currentTime, notes=[65,69,72,77,72,76,81], i;
@@ -924,6 +925,7 @@ function cancelHero(show){
 }
 function skipHero(){ if(hero) cancelHero(true); }
 function startHero(){
+  if(!HERO_ENABLED){ doneTimer=setTimeout(showDone,600); return; }
   cancelHero(false);
   hero={t0:performance.now(), reduced:window.matchMedia('(prefers-reduced-motion: reduce)').matches};
   document.documentElement.setAttribute('data-hero', hero.reduced?'pose':'run');
