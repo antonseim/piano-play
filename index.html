@@ -649,6 +649,21 @@ var SONGX={
  [76,2],[72,4],[74,4],[72,6],[74,2],[76,4],[72,4],[69,6],
  [69,2],[67,4],[72,4]]
 };
+/* Zelda songs play the same notes twice. The gap is the held last note already used at the end of each song. */
+function twiceSong(arr, gap){
+  var out=[], i;
+  for(i=0;i<arr.length;i++) out.push([arr[i][0], arr[i][1]]);
+  out.push([arr[0][0], gap]);
+  for(i=1;i<arr.length;i++) out.push([arr[i][0], arr[i][1]]);
+  return out;
+}
+ZELDA=twiceSong(ZELDA, 12);
+ZELDA2=twiceSong(ZELDA2, 1);
+TIME=twiceSong(TIME, 1);
+SONGX.storms=twiceSong(SONGX.storms, 8);
+SONGX.lullaby=twiceSong(SONGX.lullaby, 6);
+SONGX.gerudo=twiceSong(SONGX.gerudo, 4);
+SONGX.ballad=twiceSong(SONGX.ballad, 4);
 var BANNERS={
  storms:'&#9928;&#65039; The rain is falling! You played the Song of Storms! &#127783;&#65039;',
  lullaby:'&#127769; Sweet dreams! You played Zelda&#39;s Lullaby! &#127925;',
