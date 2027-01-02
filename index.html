@@ -67,6 +67,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1446;color:#fff;fon
 .key.w .tap{bottom:min(46px,22%)}
 .key.b .tap{bottom:6px;background:#fff;color:#000}
 .key.wait .tap{display:block;animation:bump .7s infinite}
+.key.b .lbl{bottom:3px;width:auto;min-width:0;aspect-ratio:auto;border-radius:4px;padding:1px 2px;font-size:clamp(8px,2.1vw,12px);line-height:1.1;background:rgba(0,0,0,.62);white-space:nowrap}
+#kb.flats .key.b.target,#kb.flats .key.b.wait{background:linear-gradient(#fff6,var(--c) 38%,var(--c));box-shadow:inset 0 0 0 2px #fff,0 0 14px 3px var(--c)}
+#kb.flats .key.b .tap{bottom:20px;padding:1px 3px;font-size:clamp(8px,2vw,11px);background:#fff;color:#111;box-shadow:0 0 0 1px #111}
 #menu{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(10,5,40,.82);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #menu .card{width:min(92vw,520px);max-height:94%;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:#2b2070;border-radius:22px;padding:16px 18px 18px;text-align:center;box-shadow:0 10px 40px #000a}
 #menu h1{margin:0 0 2px;font-size:clamp(20px,6.2vw,30px);white-space:nowrap}
@@ -131,6 +134,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1446;color:#fff;fon
   .key.w .tap{bottom:30px;font-size:10px;padding:1px 5px}
   .key.wait .tap{animation:none}
   .lbl{bottom:3px;width:min(24px,68%)}
+  .key.b .lbl{bottom:2px;width:auto;font-size:9px;padding:0 2px}
+  #kb.flats .key.b .tap{bottom:16px;font-size:9px;padding:1px 3px}
 }
 @media (orientation:landscape) and (max-height:520px) and (max-width:740px){
   #top{gap:6px;padding:calc(5px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 4px calc(8px + env(safe-area-inset-left))}
@@ -219,7 +224,12 @@ var $=function(id){return document.getElementById(id);};
 var NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 var HUES=[0,15,30,45,60,120,150,190,220,250,270,290];
 function isBlack(m){var p=m%12;return p===1||p===3||p===6||p===8||p===10;}
-function nameOf(m){return NAMES[m%12]+(Math.floor(m/12)-1);}
+function letterOf(m){
+  var p=((m%12)+12)%12;
+  if(mode==='ktheme'){ if(p===3) return 'E\u266D'; if(p===10) return 'B\u266D'; }
+  return NAMES[p];
+}
+function nameOf(m){return letterOf(m)+(Math.floor(m/12)-1);}
 function col(m,l){return 'hsl('+HUES[m%12]+',90%,'+(l||58)+'%)';}
 
 var BASE=60, octaves=1, mode='up', soundOn=true, anyOct=true, micOn=false, menuOpen=true;
@@ -238,6 +248,21 @@ function build(){
     else { c=(wi+0.5)*w; xPct[m]=c; el.style.left=(wi*w)+'%'; el.style.width=w+'%'; el.innerHTML='<span class="tap">TAP</span><span class="lbl">'+NAMES[m%12]+'</span>'; wi++; }
     el.title=nameOf(m);
     kb.appendChild(el); keyEl[m]=el;
+  }
+  paintKeyLabels();
+}
+function paintKeyLabels(){
+  var m, el, lab, black, song=mode==='ktheme';
+  kb.classList.toggle('flats', song);
+  for(m in keyEl){
+    el=keyEl[m]; m=+m; black=isBlack(m);
+    el.title=nameOf(m);
+    if(!black) continue;
+    lab=el.querySelector('.lbl');
+    if(song&&(m===70||m===75)){
+      if(!lab){ lab=document.createElement('span'); lab.className='lbl'; el.appendChild(lab); }
+      lab.textContent=letterOf(m);
+    } else if(lab) lab.remove();
   }
 }
 
@@ -597,12 +622,11 @@ var SONGX={
  /* Kirby: Gourmet Race (Kirby Super Star), easy right-hand line from PianoMan333
     "Kirby Gourmet Race Easy to IMPOSSIBLE". The first ~20s of that clip is the
     one-finger "1. BABY KIRBY" phrase; "2. EASY" starts near 17.4s and repeats the
-    same right-hand notes with a left-hand bass. Tutorial pitches are C minor
-    (G4-C6, with D# and A#). Shifted down a minor third so a 5-year-old can play
-    it on white keys: E4-A5. [midi, sixteenths since previous onset]. */
- ktheme:[[76,0],[74,4],[72,2],[71,2],[67,2],[64,2],[69,4],[71,2],[72,2],[74,2],[71,2],[81,8],[76,8],[72,8],[71,4],[69,4],
- [69,8],[71,4],[72,4],[69,4],[67,4],[69,4],[64,4],[81,8],[76,8],[72,8],[71,4],[69,4],[69,4],[71,2],[72,2],[74,4],
- [71,4],[67,4],[69,4],[64,4],[69,4]],
+    same right-hand notes with a left-hand bass. Original C minor pitches
+    (G4-C6, with E-flat and B-flat). [midi, sixteenths since previous onset]. */
+ ktheme:[[79,0],[77,4],[75,2],[74,2],[70,2],[67,2],[72,4],[74,2],[75,2],[77,2],[74,2],[84,8],[79,8],[75,8],[74,4],[72,4],
+ [72,8],[74,4],[75,4],[72,4],[70,4],[72,4],[67,4],[84,8],[79,8],[75,8],[74,4],[72,4],[72,4],[74,2],[75,2],[77,4],
+ [74,4],[70,4],[72,4],[67,4],[72,4]],
  /* Christmas songs: [midi, sixteenths since previous onset], C major, white keys.
     rudolph  Johnny Marks, 1949, 4/4, D4-E5. Lead sheet (Resound) cross-checked with the published melody.
     joy      Antioch / Lowell Mason, 2/4, C4-C5. Open Hymnal (Lutheran Worship), transposed from D.
@@ -730,7 +754,8 @@ var LABELS={mario:'Mario \u00B7 Overworld Theme',smw:'Super Mario World \u00B7 O
 var RANDOM_SONGS=['mario','smw','zelda','zelda2','time','storms','lullaby','gerudo','ballad','kirby','ktheme','rudolph','joy','silent','manger','cancan','auld'];
 /* ---------- staff legend: real notation (clef/sharp/rest glyphs: Noto Music, SIL OFL; origin = bottom staff line) ---------- */
 var GL={G:{d:'M314 801Q300 854 291.0 906.0Q282 958 282 1012Q282 1059 288.5 1100.5Q295 1142 307 1177Q320 1217 341.0 1252.5Q362 1288 385.5 1311.0Q409 1334 427 1334Q451 1334 493 1249Q514 1206 524.0 1156.0Q534 1106 534 1049Q534 978 515.0 907.5Q496 837 459.5 775.0Q423 713 372 666L407 498Q422 500 432.0 501.0Q442 502 447 502Q508 502 556.0 467.5Q604 433 632.5 377.0Q661 321 661 254Q661 177 621.5 115.5Q582 54 503 25Q508 8 532 -117Q538 -147 541.0 -164.5Q544 -182 545.0 -195.0Q546 -208 546 -225Q546 -275 521.5 -314.5Q497 -354 455.5 -376.0Q414 -398 363 -398Q311 -398 271.0 -378.5Q231 -359 208.0 -324.5Q185 -290 185 -245Q185 -197 211.5 -165.0Q238 -133 287 -133Q329 -133 355.5 -163.5Q382 -194 382 -236Q382 -272 357.0 -299.0Q332 -326 292 -326H282Q308 -365 364 -365Q433 -365 472.0 -320.0Q511 -275 511 -205Q511 -188 507.0 -159.5Q503 -131 493.0 -91.0Q483 -51 477.5 -25.0Q472 1 470 12Q436 2 390 2Q304 2 222 52Q142 102 96.0 184.0Q50 266 50 361Q50 451 91.0 530.0Q132 609 192.5 675.0Q253 741 314 801ZM341 826Q364 838 390.0 870.5Q416 903 440.0 945.0Q464 987 479.0 1029.5Q494 1072 494 1106Q494 1142 483.0 1163.0Q472 1184 445 1184Q421 1184 398.5 1162.0Q376 1140 358.5 1103.5Q341 1067 331.0 1022.0Q321 977 321 930Q321 898 327.5 872.0Q334 846 341 826ZM495 55Q593 97 593 227Q593 270 571.0 305.5Q549 341 512.0 362.0Q475 383 429 383ZM398 379Q371 373 347.0 353.5Q323 334 308.5 306.5Q294 279 294 248Q294 223 307.0 196.5Q320 170 339 154Q352 142 365 136Q380 129 380 123Q380 120 370 117Q332 126 301.5 151.0Q271 176 253.5 211.5Q236 247 236 287Q236 330 253.5 370.0Q271 410 302.5 442.0Q334 474 374 490L345 641Q229 547 174.5 456.5Q120 366 120 277Q120 212 154.0 156.0Q188 100 247.0 65.5Q306 31 380 31Q400 31 420.5 35.0Q441 39 464 45Z',b:[50,-398,661,1334]},F:{d:'M50 123Q216 231 288 301Q336 348 373.0 408.5Q410 469 431.5 536.0Q453 603 453 669Q453 728 435.0 773.5Q417 819 383.0 845.0Q349 871 302 871Q284 871 264.5 867.0Q245 863 224 855Q181 839 158.0 813.5Q135 788 135 765Q135 756 143.0 752.0Q151 748 158 748Q168 748 183 752Q190 754 196.5 755.0Q203 756 210 756Q248 756 272.0 733.5Q296 711 296 674Q296 638 266.0 612.0Q236 586 195 586Q146 586 111.0 617.0Q76 648 76 697Q76 756 109.0 802.0Q142 848 198.5 874.0Q255 900 324 900Q400 900 460.0 867.0Q520 834 555.5 776.5Q591 719 591 646Q591 551 538 464Q511 419 476.5 379.0Q442 339 389.0 297.5Q336 256 256.0 208.0Q176 160 57 101ZM687.0 809.0Q710 809 726.0 793.0Q742 777 742.0 754.0Q742 731 726.0 715.5Q710 700 687.0 700.0Q664 700 648.0 715.5Q632 731 632.0 754.0Q632 777 648.0 793.0Q664 809 687.0 809.0ZM687.0 589.0Q710 589 726.0 573.0Q742 557 742.0 534.0Q742 511 726.0 495.5Q710 480 687.0 480.0Q664 480 648.0 495.5Q632 511 632.0 534.0Q632 557 648.0 573.0Q664 589 687.0 589.0Z',b:[50,101,742,900]},S:{d:'M97 46V189L50 177V277L97 290V486H128V298L195 314V509H226V322L275 333V234L226 220V77L275 89V-14L226 -26V-214H195V-34L128 -52V-247H97V-59L50 -71V32ZM195 70V214L128 197V54Z',b:[50,-247,275,509]},
- R4:{d:'M147 878 307 683Q257 624 230.0 581.0Q203 538 203 494Q203 457 227.0 416.5Q251 376 303 314L287 292Q243 320 205 320Q177 320 163.0 301.5Q149 283 149 257Q149 225 162.5 196.5Q176 168 199 142L186 123Q117 173 84.0 214.0Q51 255 51 303Q51 346 78.0 366.0Q105 386 143 386Q173 386 221 363V365L67 570Q168 659 168 736Q168 797 104 878Z',b:[51,123,307,878]},R8:{d:'M155 269 251 609Q230 590 203.5 582.0Q177 574 151 574Q108 574 79.0 597.0Q50 620 50 663Q50 691 70.0 710.5Q90 730 121 730Q150 730 168.5 711.5Q187 693 187 662Q187 640 177 623Q177 617 189 617Q244 617 294 703H312L191 269Z',b:[50,269,312,730]},R16:{d:'M155 147 251 487Q230 468 203.5 460.0Q177 452 151 452Q108 452 79.0 475.0Q50 498 50 541Q50 569 69.5 588.5Q89 608 121 608Q150 608 168.5 589.5Q187 571 187 540Q187 518 177 501Q177 495 189 495Q230 495 267 541L319 731Q298 712 271.5 704.0Q245 696 219 696Q176 696 147.0 719.0Q118 742 118 785Q118 813 138.0 832.5Q158 852 189 852Q219 852 237.0 833.0Q255 814 255 784Q255 774 252.0 763.5Q249 753 245 745Q245 739 257 739Q312 739 362 825H380L191 147Z',b:[50,147,380,852]}};
+ R4:{d:'M147 878 307 683Q257 624 230.0 581.0Q203 538 203 494Q203 457 227.0 416.5Q251 376 303 314L287 292Q243 320 205 320Q177 320 163.0 301.5Q149 283 149 257Q149 225 162.5 196.5Q176 168 199 142L186 123Q117 173 84.0 214.0Q51 255 51 303Q51 346 78.0 366.0Q105 386 143 386Q173 386 221 363V365L67 570Q168 659 168 736Q168 797 104 878Z',b:[51,123,307,878]},R8:{d:'M155 269 251 609Q230 590 203.5 582.0Q177 574 151 574Q108 574 79.0 597.0Q50 620 50 663Q50 691 70.0 710.5Q90 730 121 730Q150 730 168.5 711.5Q187 693 187 662Q187 640 177 623Q177 617 189 617Q244 617 294 703H312L191 269Z',b:[50,269,312,730]},R16:{d:'M155 147 251 487Q230 468 203.5 460.0Q177 452 151 452Q108 452 79.0 475.0Q50 498 50 541Q50 569 69.5 588.5Q89 608 121 608Q150 608 168.5 589.5Q187 571 187 540Q187 518 177 501Q177 495 189 495Q230 495 267 541L319 731Q298 712 271.5 704.0Q245 696 219 696Q176 696 147.0 719.0Q118 742 118 785Q118 813 138.0 832.5Q158 852 189 852Q219 852 237.0 833.0Q255 814 255 784Q255 774 252.0 763.5Q249 753 245 745Q245 739 257 739Q312 739 362 825H380L191 147Z',b:[50,147,380,852]},
+ FL:{d:'M51 524H88V179Q117 220 148.0 243.5Q179 267 209 267Q250 267 273.0 242.0Q296 217 296 173Q296 115 263 70Q241 40 208.0 19.0Q175 -2 138.5 -13.5Q102 -25 69 -25H51ZM88 141V3Q115 3 153 25Q192 47 215.5 83.0Q239 119 239 162Q239 191 230.5 206.5Q222 222 199 222Q171 222 140.5 198.0Q110 174 88 141Z',b:[51,-25,296,524]}};
 var LET=[[0,0],[0,1],[1,0],[1,1],[2,0],[3,0],[3,1],[4,0],[4,1],[5,0],[5,1],[6,0]]; /* pitch class -> [letter index C..B, sharp?] */
 /* rhythm: durations in sixteenths (1=16th, 2=8th, 3=dotted 8th, 4=quarter, 6=dotted quarter, 8=half, 12=dotted half, 16=whole) */
 var STD=[16,12,8,6,4,3,2,1];
@@ -768,7 +793,9 @@ function restSVG(v,x,Y,S,k){
   return o;
 }
 function legendSVG(m,v,r,restOnly){
-  var bass=m<60, pc=((m%12)+12)%12, L=LET[pc], oct=Math.floor(m/12)-1, d=oct*7+L[0];
+  var bass=m<60, pc=((m%12)+12)%12, L=LET[pc], oct=Math.floor(m/12)-1, flat=false;
+  if(mode==='ktheme'&&(pc===3||pc===10)){ L=[pc===3?2:6,0]; flat=true; }
+  var d=oct*7+L[0];
   var p=bass?d-18:d-30, ott=0; /* p=0 is the bottom staff line: E4 (treble) / G2 (bass) */
   while(p<-6){ p+=7; ott++; }
   var S=10, Y0=70, k=S/250, i, q, o='';
@@ -785,6 +812,7 @@ function legendSVG(m,v,r,restOnly){
     for(q=-2;q>=p;q-=2) o+='<line x1="'+(nx-13)+'" x2="'+(nx+13)+'" y1="'+Y(q)+'" y2="'+Y(q)+'" stroke="#222" stroke-width="1.5"/>';
     for(q=10;q<=p;q+=2) o+='<line x1="'+(nx-13)+'" x2="'+(nx+13)+'" y1="'+Y(q)+'" y2="'+Y(q)+'" stroke="#222" stroke-width="1.5"/>';
     if(L[1]) o+='<path transform="translate('+(nx-27-50*k)+','+(ny+131*k)+') scale('+k+','+(-k)+')" d="'+GL.S.d+'" fill="#222"/>';
+    else if(flat){ var fb=GL.FL.b, fx=nx-20; o+='<path transform="translate('+(fx-(fb[0]+fb[2])/2*k)+','+(ny+(fb[1]+fb[3])/2*k)+') scale('+k+','+(-k)+')" d="'+GL.FL.d+'" fill="#222"/>'; }
     var base=stdBelow(v), dot=(base===12||base===6||base===3), core=(base===12)?8:(base===6)?4:(base===3)?2:base;
     var open=(core>=8), stem=(core<16), flags=(core===2)?1:(core===1)?2:0, down=(p>=4);
     var sx=down?nx-rx+1:nx+rx-1, L2=S*3.5+(flags>1?S*0.7:0);
@@ -1078,13 +1106,13 @@ function draw(now,dt){
     var bh=landscapeLane()?44:BARH;
     var bottom=HY-(off(i)-scroll); if(bottom<0) break; if(bottom-bh>H) continue;
     m=notes[i]; x=xPct[m]*W/100;
-    var bw=(isBlack(m)?0.5:0.76)*wPx, isT=(i===cur&&waiting), top=bottom-bh;
+    var lab=letterOf(m), bw=(isBlack(m)?(lab.length>1?0.72:0.5):0.76)*wPx, isT=(i===cur&&waiting), top=bottom-bh;
     ctx.save();
     ctx.shadowColor=col(m,60); ctx.shadowBlur=isT?18+14*pulse:8;
     ctx.fillStyle=col(m,isT?62:56); rr(x-bw/2,top,bw,bh,Math.min(14,bw/2)); ctx.fill();
     ctx.shadowBlur=0; ctx.lineWidth=isT?3:1.5; ctx.strokeStyle=isT?'#fff':'rgba(255,255,255,0.6)'; ctx.stroke();
-    ctx.fillStyle='#fff'; ctx.font='900 '+Math.max(12,Math.min(22,bw*0.55))+'px -apple-system,Helvetica,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-    ctx.fillText(NAMES[m%12],x,top+bh/2);
+    ctx.fillStyle='#fff'; ctx.font='900 '+Math.max(11,Math.min(22,bw*(lab.length>1?0.42:0.55)))+'px -apple-system,Helvetica,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(lab,x,top+bh/2);
     ctx.restore();
   }
   ctx.restore();
@@ -1132,7 +1160,7 @@ function loop(ts){
   else if(pv) setPrompt('\uD83D\uDC42 Listen and watch!',false,-1);
   else if(mode==='free') setPrompt('Free play \u2013 press any key!',false,-1);
   else if(tk>=0){
-    var nm=NAMES[tk%12];
+    var nm=letterOf(tk);
     if(tw) setPrompt('PLAY '+nm+(micOn&&anyOct?' (any '+nm+')':'')+' \uD83C\uDFB9',true,tk); else setPrompt('Next: '+nm,false,tk);
   }
   var ln=-1, lv=4, lr=0, lro=false, rh, ix;
@@ -1171,6 +1199,7 @@ function refreshUI(){
   Array.prototype.forEach.call($('optOct').children,function(b){b.classList.toggle('sel',+b.dataset.o===octaves);});
   Array.prototype.forEach.call($('optMode').children,function(b){b.classList.toggle('sel',b.dataset.mode===mode);});
   var tg=$('songName'), lb=LABELS[mode]||'', shown=lb?'\uD83C\uDFB5 '+lb:''; if(tg.textContent!==shown){ tg.textContent=shown; tg.classList.remove('pop'); void tg.offsetWidth; tg.classList.add('pop'); }
+  paintKeyLabels();
   setTimeout(resize,0);
 }
 function openMenu(){stopPreview();menuOpen=true;$('menu').hidden=false;}
