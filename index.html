@@ -890,7 +890,9 @@ var playStarted=false;
 function restart(){
   laneK=laneScale(); playStarted=false; pv=null; lastFree=-1; notes=seq(); RH=rhythm(); buildOffs(); cur=0; scroll=-Math.max(H,140); finished=false; waiting=false; particles=[];
   clearTimeout(doneTimer); $('done').hidden=true; setStars(0);
-  latchPc=-1; latchM=-1; micFresh=true; tgtKey=-1; tgtWait=false;
+  latchPc=-1; latchM=-1; micFresh=true;
+  for(var m in keyEl) keyEl[m].classList.remove('target','wait');
+  tgtKey=-1; tgtWait=false;
   setPrompt('');
 }
 function visible(i){return (HY-(off(i)-scroll))>0;}
